@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="$lang" dir="auto">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?$font_query&display=block" rel="stylesheet">
+<style>
+  :root {
+    --bg: $c_bg;
+    --accent: $c_accent;
+    --accent-soft: $c_accent_soft;
+    --deep: $c_deep;
+    --text: $c_text;
+    --muted: $c_muted;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: ${width}px; height: ${height}px; overflow: hidden; background: var(--bg); }
+  .canvas {
+    position: relative; width: ${width}px; height: ${height}px; overflow: hidden;
+    background:
+      radial-gradient(ellipse 70% 42% at 50% ${glow_y}%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 70%),
+      radial-gradient(circle at ${corner_x}% 0%, color-mix(in srgb, var(--deep) 55%, transparent), transparent 55%),
+      linear-gradient(180deg, var(--bg) 0%, color-mix(in srgb, var(--deep) 18%, var(--bg)) 100%);
+    font-family: '$font_body', 'Segoe UI', sans-serif;
+  }
+  .copy { position: absolute; left: 70px; right: 70px; top: ${copy_top}px;
+          display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .brand-row { display: flex; align-items: center; gap: 16px; margin-bottom: 34px; }
+  .logo { width: ${logo_size}px; height: ${logo_size}px; object-fit: contain; }
+  .brand { font-size: 32px; font-weight: 600; letter-spacing: 0.5px; color: var(--accent-soft); white-space: nowrap; }
+  h1 { font-family: '$font_title', 'Segoe UI', sans-serif; font-weight: $font_title_weight;
+       font-size: ${headline_size}px; line-height: 1.06; color: var(--text); letter-spacing: -0.5px;
+       max-width: 940px; text-wrap: balance; }
+  h1 b { color: var(--accent); font-weight: inherit; }
+  .sub { margin-top: 26px; font-size: ${sub_size}px; line-height: 1.35; color: var(--muted);
+         max-width: 880px; text-wrap: balance; }
+  .sub b { color: var(--accent-soft); font-weight: 600; }
+  /* Each text takes its own direction (Arabic, Persian), centred like every other language. */
+  h1, .sub, .brand { unicode-bidi: plaintext; }
+
+  .phone { position: absolute; left: 50%; top: ${phone_top}px; width: ${phone_w}px; height: ${phone_h}px;
+           transform: translateX(-50%); border-radius: 58px; padding: 13px; background: #050708;
+           box-shadow: 0 0 0 3px #2b3437, 0 50px 110px rgba(0,0,0,0.6),
+                       0 0 120px color-mix(in srgb, var(--accent) 16%, transparent); }
+  .phone img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top;
+               border-radius: 45px; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="copy" id="copy">
+    $brand_html
+    <h1 id="headline">$headline_html</h1>
+    $sub_html
+  </div>
+  <div class="phone"><img src="screen.png" alt=""></div>
+</div>
+<script>
+  // Long translations: shrink the headline (then the subline) until the copy fits above the phone,
+  // the headline in at most 3 lines.
+  (function () {
+    var copy = document.getElementById('copy'), h1 = document.getElementById('headline');
+    var sub = copy.querySelector('.sub'), limit = $copy_limit;
+    function lines(el) { return Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)); }
+    function fits() { return copy.getBoundingClientRect().bottom <= limit && lines(h1) <= 3; }
+    var size = parseFloat(getComputedStyle(h1).fontSize);
+    while (!fits() && size > 44) { size -= 2; h1.style.fontSize = size + 'px'; }
+    var subSize = sub ? parseFloat(getComputedStyle(sub).fontSize) : 0;
+    while (sub && !fits() && subSize > 26) { subSize -= 1; sub.style.fontSize = subSize + 'px'; }
+    document.title = fits() ? 'fits' : 'overflow';
+  })();
+</script>
+</body>
+</html>
