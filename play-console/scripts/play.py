@@ -282,9 +282,10 @@ class Api:
             self.call("DELETE", self.e())
             self.edit = None
 
-    def commit(self):
+    def commit(self, not_sent_for_review=False):
+        """not_sent_for_review: the changes wait in Play Console for one click on "Send for review"."""
         self.call("POST", self.e(":validate"))
-        result = self.call("POST", self.e(":commit"))
+        result = self.call("POST", self.e(":commit" + ("?changesNotSentForReview=true" if not_sent_for_review else "")))
         self.edit = None
         return result
 
@@ -649,11 +650,13 @@ def cmd_push_listing(args):
             if not args.yes:
                 print(f"== {label}: validated by Google, NOT published (dry run)")
                 continue
-            api.commit()
-            print(f"== {label}: published in {time.time() - t0:.0f} s (total {time.time() - started:.0f} s)")
+            api.commit(not_sent_for_review=args.hold_review)
+            print(f"== {label}: {'saved, waiting for Send for review' if args.hold_review else 'published'} in {time.time() - t0:.0f} s (total {time.time() - started:.0f} s)")
         finally:
             api.discard()
-    print("\nOK: listing published." if args.yes else "\nDry run: run again with --yes to publish.")
+    done = ("\nOK: listing saved in Play Console; publish it with one click on Send for review (Publishing overview)."
+            if args.hold_review else "\nOK: listing published.")
+    print(done if args.yes else "\nDry run: run again with --yes to publish.")
 
 
 def release_notes(cfg, version_code):
@@ -988,6 +991,9 @@ def main():
                            help="languages per edit: each batch is validated and committed on its own (with --yes)")
             s.add_argument("--parallel", type=int, default=PARALLEL_LANGUAGES,
                            help="languages uploading images at the same time")
+            s.add_argument("--hold-review", action="store_true",
+                           help="save the changes in Play Console without sending them for review: "
+                                "the user publishes them with one click on Send for review")
     for name in ("release", "publish"):
         rl = sub.add_parser(name); rl.add_argument("bundle"); rl.add_argument("--app")
         rl.add_argument("--track", default="internal"); rl.add_argument("--rollout", type=float, default=None)
