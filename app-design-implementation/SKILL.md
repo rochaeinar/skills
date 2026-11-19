@@ -152,6 +152,7 @@ Cada punto del pedido que dio origen a este skill y dónde se cumple:
 - Flujos Maestro que dependen unos de otros, del orden o de hardware real sin etiqueta; `sleep` fijos en lugar de esperas por condición.
 - Dobles reales que se cuelan en el build release.
 - Datos sensibles en los logs (en cualquier nivel), el appender `rest` u `overlay` activo en release, o los permisos que agregan las librerías sin revisar.
+- Mostrar un correo completo en pantalla, o un correo real en modo test: todo correo va enmascarado en el centro (primeros y últimos caracteres del nombre, `****` fijo, dominio visible: `jo****oe@gmail.com`) con un helper con unit test, y los builds de prueba, debug, simulados y las capturas o videos usan un correo falso (también enmascarado).
 - Usar Room, Timber u otro sync en lugar de las librerías propias sin que el usuario lo decida; Java en un proyecto nuevo o híbrido, o Kotlin mezclado en un proyecto solo Java.
 - Traducir antes de terminar las pantallas (cada cambio de texto obliga a retraducir 29 idiomas) o terminar sin traducir.
 - Empezar a programar sin haber revisado las políticas vigentes de Google Play, o citar una política de memoria sin la fuente.

@@ -59,6 +59,7 @@ Built from source as Gradle modules (`settings.gradle`); read their `README.md` 
 - DAL, not Room: entities extend `Entity` with `@Table` / `@Field` / `@PrimaryKey` (`@field:` in Kotlin). A new table bumps the DB version and adds an explicit migration in the `UpgradeListener`.
 - A feature a library lacks is added **to the library**, backwards compatible (other apps use it): new methods or options with defaults, never a changed signature or behaviour. Note it in the commit and never commit or push in the library repo without asking.
 - Logs never contain secrets or personal data (passwords, tokens, e-mails, names, locations, user text). Release logs: level `warn`, no `rest`, no `overlay`.
+- **E-mail addresses on screen are always masked** (one helper, e.g. `EmailMask`: first and last characters of the name, a fixed `****` in the middle, the domain visible: `jo****oe@gmail.com`). Test, debug and simulated builds never show a real account e-mail: they show a fake one (`test.car@example.com`), masked as well, so screenshots, promo videos and screen recordings never leak it. Unit test the mask.
 
 ## Code style
 

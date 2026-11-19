@@ -66,6 +66,8 @@ Nuevo: ya incluidas por `scaffold`. Existente: agregar los `include` en `setting
 
 **Teléfonos de prueba** (siempre, sin preguntar): `appdir` escribe `test_devices` en `app.json` con el Samsung Galaxy A21s (`SM-A217M`) y el Poco C40, y el `CLAUDE.md` lo dice en "Device testing". En ellos se pueden borrar, sobrescribir o restaurar los datos de la app, lo que sea más rápido. Conviene un respaldo de datos de demo en inglés y en español en la carpeta de la app (llenarlos lleva mucho tiempo) para pruebas, capturas y videos. En un repo existente, agregar ambas cosas también.
 
+**Correos (siempre, sin preguntar):** nada de correos reales en modo test. Todo correo que la app muestre va enmascarado en el centro (primeros y últimos caracteres del nombre, `****` fijo, dominio visible) con un solo helper probado, y los builds de prueba, debug o simulados muestran un correo falso (también enmascarado). La regla va en el `CLAUDE.md` base (plantilla); en un repo existente, agregarla y aplicarla.
+
 ### 8. Perfiles
 - Play: `python ~/.claude/skills/play-console/scripts/play.py register "<carpeta>/play" --package <id> --profile <perfil>` (solo local: crea `play.json` y registra la app en esta PC; no llama a Google).
 - Cloudflare y YouTube: quedan en `app.json` (`profiles`); `cloudflare-site new` y `app-promo-video` (`"youtube_profile"` en `video.json`) los toman de ahí cuando se usen. No se crea el sitio ni el video aquí.
