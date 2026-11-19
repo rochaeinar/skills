@@ -68,7 +68,10 @@ Todo lo hace `scripts/build_screenshots.py` a partir de un `config.json`: recort
 python -I ~/.claude/skills/play-image-text/scripts/build_screenshots.py <config.json> --locale en-US
 python -I ~/.claude/skills/play-image-text/scripts/build_screenshots.py <config.json>            # todos
 python -I ~/.claude/skills/play-image-text/scripts/build_screenshots.py <config.json> --locale fr-FR --only 3
+python -I ~/.claude/skills/play-image-text/scripts/build_screenshots.py <config.json> --locale de-DE,ja-JP,zu
 ```
+
+Renderiza **8 capturas en paralelo por defecto** (`--jobs N` para cambiarlo): cada una con sus propios procesos del navegador, su perfil temporal y su carpeta de trabajo. Con 8 trabajos, 30 idiomas (240 capturas) tardan varias veces menos que de a una. `--locale` acepta varios idiomas separados por coma (útil para retomar los que faltan: los que no tienen `contact-sheet.jpg`).
 
 Salida: `<output_dir>/<idioma>/01.png …` y `contact-sheet.jpg` por idioma; `work/` guarda el HTML de cada una para ajustes finos. Si un texto no entra ni con la letra más chica, el script falla y dice cuál acortar.
 

@@ -2,7 +2,7 @@
 screenshot in a phone frame, in the look of the feature graphic (play-feature-graphic).
 
 Usage:
-    python build_screenshots.py <config.json> [--locale en-US] [--only 1,3]
+    python build_screenshots.py <config.json> [--locale en-US,fr-FR] [--only 1,3] [--jobs 8]
 
 For every locale (and every screen) it writes, in output_dir:
     <locale>/01.png ...          final images (default 1080x1920, 24-bit PNG without alpha)
@@ -14,6 +14,8 @@ See ../SKILL.md for the config format and the design rules.
 """
 import argparse
 import json
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
 import os
 import re
 import shutil
@@ -47,9 +49,12 @@ BROWSERS = [
 ]
 
 
+class BuildError(Exception):
+    pass
+
+
 def fail(message):
-    print(f"ERROR: {message}", file=sys.stderr)
-    sys.exit(1)
+    raise BuildError(message)
 
 
 def find_browser(config):
@@ -61,12 +66,15 @@ def find_browser(config):
 
 def run_browser(browser, args, timeout=120):
     for _ in range(3):  # a headless browser sometimes hangs: try again
-        try:
-            return subprocess.run([browser, "--headless=new", "--disable-gpu", "--hide-scrollbars",
-                                   "--allow-file-access-from-files", "--virtual-time-budget=10000"] + args,
-                                  capture_output=True, timeout=timeout)
-        except subprocess.TimeoutExpired:
-            print("  (the browser did not answer in 120 s; trying again)")
+        # A profile of its own per call: browsers running in parallel must not share one.
+        with tempfile.TemporaryDirectory(prefix="play-image-text-") as profile:
+            try:
+                return subprocess.run([browser, "--headless=new", "--disable-gpu", "--hide-scrollbars",
+                                       f"--user-data-dir={profile}", "--no-first-run",
+                                       "--allow-file-access-from-files", "--virtual-time-budget=10000"] + args,
+                                      capture_output=True, timeout=timeout)
+            except subprocess.TimeoutExpired:
+                print("  (the browser did not answer in 120 s; trying again)", flush=True)
     fail("The browser keeps hanging")
 
 
@@ -190,7 +198,7 @@ def build_screen(config, locale, data, index, screen, browser, output_dir, size)
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / f"{index + 1:02d}.png"
     image.save(out, optimize=True)
-    print(f"OK {locale} {index + 1:02d}: {out} ({size[0]}x{size[1]}, {out.stat().st_size // 1024} KB)")
+    print(f"OK {locale} {index + 1:02d}: {out} ({size[0]}x{size[1]}, {out.stat().st_size // 1024} KB)", flush=True)
     return out
 
 
@@ -209,10 +217,18 @@ def contact_sheet(paths, out):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("config")
-    parser.add_argument("--locale", help="Build only this locale")
+    parser.add_argument("--locale", help="Build only these locales (comma separated)")
     parser.add_argument("--only", help="Build only these screens (1-based, comma separated)")
+    parser.add_argument("--jobs", type=int, default=8, help="Screens rendered in parallel (default 8)")
     args = parser.parse_args()
+    try:
+        build(args)
+    except BuildError as error:
+        print(f"ERROR: {error}", file=sys.stderr, flush=True)
+        sys.exit(1)
 
+
+def build(args):
     config_path = Path(args.config).resolve()
     config = json.loads(config_path.read_text(encoding="utf-8"))
     os.chdir(config_path.parent)  # relative paths in the config are relative to it
@@ -224,17 +240,26 @@ def main():
 
     locales = config["locales"]
     if args.locale:
-        if args.locale not in locales:
-            fail(f"Locale {args.locale} is not in the config")
-        locales = {args.locale: locales[args.locale]}
+        wanted = [code.strip() for code in args.locale.split(",") if code.strip()]
+        unknown = [code for code in wanted if code not in locales]
+        if unknown:
+            fail(f"Locales not in the config: {', '.join(unknown)}")
+        locales = {code: locales[code] for code in wanted}
     only = {int(n) - 1 for n in args.only.split(",")} if args.only else None
+    tasks = []
     for locale, data in locales.items():
         screens = data["screens"]
         if not 2 <= len(screens) <= 8:
             fail(f"{locale}: Play takes 2 to 8 phone screenshots, the config has {len(screens)}")
-        done = [build_screen(config, locale, data, i, s, browser, output_dir, size)
-                for i, s in enumerate(screens) if only is None or i in only]
-        if only is None:
+        tasks += [(locale, data, i, s) for i, s in enumerate(screens) if only is None or i in only]
+    # Every screen renders in its own browser processes and work folder, so they run in parallel.
+    with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
+        futures = [pool.submit(build_screen, config, locale, data, i, s, browser, output_dir, size)
+                   for locale, data, i, s in tasks]
+        results = [future.result() for future in futures]
+    if only is None:
+        for locale in locales:
+            done = [out for (code, _, _, _), out in zip(tasks, results) if code == locale]
             contact_sheet(done, output_dir / locale / "contact-sheet.jpg")
 
 

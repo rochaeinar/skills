@@ -36,6 +36,9 @@
   .sub b { color: var(--accent-soft); font-weight: 600; }
   /* Each text takes its own direction (Arabic, Persian), centred like every other language. */
   h1, .sub, .brand { unicode-bidi: plaintext; }
+  /* Chinese, Japanese and Korean break lines only at spaces and punctuation, never inside a word. */
+  :lang(zh) h1, :lang(ja) h1, :lang(ko) h1, :lang(zh) .sub, :lang(ja) .sub, :lang(ko) .sub {
+    word-break: keep-all; overflow-wrap: normal; line-break: strict; }
 
   .phone { position: absolute; left: 50%; top: ${phone_top}px; width: ${phone_w}px; height: ${phone_h}px;
            transform: translateX(-50%); border-radius: 58px; padding: 13px; background: #050708;
@@ -61,7 +64,8 @@
     var copy = document.getElementById('copy'), h1 = document.getElementById('headline');
     var sub = copy.querySelector('.sub'), limit = $copy_limit;
     function lines(el) { return Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)); }
-    function fits() { return copy.getBoundingClientRect().bottom <= limit && lines(h1) <= 3; }
+    function wide(el) { return el && el.scrollWidth > el.clientWidth + 1; }
+    function fits() { return copy.getBoundingClientRect().bottom <= limit && lines(h1) <= 3 && !wide(h1) && !wide(sub); }
     var size = parseFloat(getComputedStyle(h1).fontSize);
     while (!fits() && size > 44) { size -= 2; h1.style.fontSize = size + 'px'; }
     var subSize = sub ? parseFloat(getComputedStyle(sub).fontSize) : 0;
