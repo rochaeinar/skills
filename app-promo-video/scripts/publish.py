@@ -290,6 +290,39 @@ def check(profile=None):
 
 # --- upload ---------------------------------------------------------------------------------------
 
+def resumable_put(session, data, auth_header, attempts=6):
+    """Sends the file to a resumable session. When the connection drops (it happened on 2026-11-21 with
+    46 MB: the video was created but the script lost the answer, so no thumbnail, captions or record),
+    asks the session what it received and goes on from there; a finished upload answers with the video."""
+    size, start = len(data), 0
+    for attempt in range(attempts):
+        try:
+            headers = {**auth_header, "Content-Type": "video/mp4", "Content-Length": str(size - start)}
+            if start:
+                headers["Content-Range"] = f"bytes {start}-{size - 1}/{size}"
+            req = urllib.request.Request(session, data=data[start:], method="PUT", headers=headers)
+            with urllib.request.urlopen(req, timeout=600) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except (urllib.error.URLError, ConnectionError, TimeoutError) as error:
+            if isinstance(error, urllib.error.HTTPError) and error.code not in (500, 502, 503, 504):
+                fail(f"PUT upload: HTTP {error.code} {error.read().decode('utf-8', 'replace')[:800]}")
+            print(f"  connection lost ({error}); asking YouTube what arrived...", flush=True)
+        status = urllib.request.Request(session, data=b"", method="PUT",
+                                        headers={**auth_header, "Content-Length": "0", "Content-Range": f"bytes */{size}"})
+        try:
+            with urllib.request.urlopen(status, timeout=120) as r:
+                return json.loads(r.read().decode("utf-8"))  # it had everything: the video is created
+        except urllib.error.HTTPError as answer:
+            if answer.code != 308:
+                fail(f"Upload session: HTTP {answer.code} {answer.read().decode('utf-8', 'replace')[:800]}")
+            received = answer.headers.get("Range")
+            start = int(received.split("-")[1]) + 1 if received else 0
+            print(f"  resuming at {start // 1048576} of {size // 1048576} MB (attempt {attempt + 2})", flush=True)
+        except (urllib.error.URLError, ConnectionError, TimeoutError):
+            pass
+    fail("The upload keeps failing: check the channel in YouTube Studio for a half-uploaded video before retrying")
+
+
 def upload(config, locale, fmt, variant, privacy, profile=None):
     name = f"promo-{locale}-{fmt}" + (f"-{variant}" if variant else "")
     pub = config["publish"][locale]
@@ -319,8 +352,7 @@ def upload(config, locale, fmt, variant, privacy, profile=None):
                                     "X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(size)})
     session = headers["Location"]
     print(f"Uploading {size // 1048576} MB...")
-    result, _ = http_json("PUT", session, raw=video.read_bytes(),
-                          headers={**auth_header, "Content-Type": "video/mp4", "Content-Length": str(size)})
+    result = resumable_put(session, video.read_bytes(), auth_header)
     video_id = result["id"]
     real_privacy = result.get("status", {}).get("privacyStatus", "?")
     url = f"https://youtu.be/{video_id}"
