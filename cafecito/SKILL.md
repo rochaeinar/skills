@@ -32,10 +32,10 @@ Códigos de salida: 0 bien · 1 error (no respondió: no se cambió nada) · 2 u
 
 ## Cómo usarlo bien
 
-- **Preferir `hold` a `always`.** Un pedido vence solo: si la tarea o la sesión se cae, la PC no queda despierta para siempre. Usar un id propio y estable (`play-deploy-com.app`, `nightly-maestro`) y un `--reason` que el usuario entienda en la bandeja.
+- **Preferir `hold` a `always`.** Un pedido vence solo: si la tarea o la sesión se cae, la PC no queda despierta para siempre. Usar un id propio y estable (`bible-play-deploy-com-timeless-bible`, `nightly-maestro`) y un `--reason` que el usuario entienda en la bandeja.
 - **Duración = la espera más larga + margen**, y renovarlo en cada ciclo de una vigilancia (p. ej. vigilancia cada 10 min → `hold … --minutes 30` en cada vuelta). Con un proceso propio desatendido, sumar `--pid` de ese proceso.
 - **Siempre `unhold` al terminar**, también si la tarea falla.
-- **`always` solo si el usuario lo pide** o un skill lo exige (p. ej. `play-deploy`). Antes, leer `status`: si `alwaysOn` ya era `true`, **es una decisión del usuario**: no apagarlo al terminar sin preguntarle. Si era `false`, dejarlo en `false` al terminar.
+- **`always` solo si el usuario lo pide** o un skill lo exige (p. ej. `bible-play-deploy`). Antes, leer `status`: si `alwaysOn` ya era `true`, **es una decisión del usuario**: no apagarlo al terminar sin preguntarle. Si era `false`, dejarlo en `false` al terminar.
 - Si `running` es `false`: avisar al usuario (tecla Windows → «Cafecito»). Sin Cafecito corriendo, nada impide la suspensión.
 - No editar a mano `config.json`/`state.json` mientras Cafecito corre: la app los reescribe. Para eso están `always` y `hold`.
 

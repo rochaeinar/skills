@@ -78,7 +78,7 @@ class Ctx:
         self.state_file = self.folder / "state.json"
         self.log_file = self.folder / "deploy.log"
         self.interval = int(self.deploy.get("interval_minutes", 10)) * 60
-        self.hold_id = "play-deploy-" + self.package.replace(".", "-")
+        self.hold_id = "bible-play-deploy-" + self.package.replace(".", "-")
 
     def maintenance_cfg(self):
         m = self.deploy.get("maintenance")

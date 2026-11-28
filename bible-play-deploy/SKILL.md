@@ -1,9 +1,11 @@
 ---
-name: play-deploy
-description: Deploy completo de una app Android a producción en Google Play, sin supervisión. Hace el build firmado con el versionCode y versionName nuevos, commit y push de la versión, el ensayo y la publicación, y activa el modo mantenimiento (Cloudflare/CDN). Después vigila cada 10 min, con un proceso independiente, hasta que Google aprueba y la ficha pública ofrece la versión nueva; entonces quita el mantenimiento y devuelve Cafecito a su modo. Usa android-release, play-console y cafecito. Úsalo cuando pidan "deploy a Play Store", "subir a producción con mantenimiento", "publicar la versión y avisar cuando la aprueben", "release + mantenimiento".
+name: bible-play-deploy
+description: Deploy completo de Bible Versions (com.timeless.bible) a producción en Google Play, sin supervisión. Solo para esa app. Hace el build firmado con el versionCode y versionName nuevos, commit y push de la versión, el ensayo y la publicación, y activa el modo mantenimiento (Cloudflare/CDN). Después vigila cada 10 min, con un proceso independiente, hasta que Google aprueba y la ficha pública ofrece la versión nueva; entonces quita el mantenimiento y devuelve Cafecito a su modo. Usa android-release, play-console y cafecito. Úsalo cuando pidan "deploy a Play Store", "subir a producción con mantenimiento", "publicar la versión y avisar cuando la aprueben", "release + mantenimiento".
 ---
 
-# Deploy a Play Store con mantenimiento y vigilancia
+# Deploy de Bible Versions a Play Store con mantenimiento y vigilancia
+
+**Solo para Bible Versions** (`D:/Projects/Android/bible-versions`): el modo mantenimiento es el `underMaintenance` de su manifest en el CDN.
 
 Todo pasa por `scripts/deploy.py` (con `python`, **sin `-I`**), ejecutado **desde la raíz del proyecto Android** (o `--project`). Requiere los skills **android-release** (versión, build, publicación), **play-console** (API de Play) y **cafecito** (que la PC no se suspenda), ya configurados para la app.
 

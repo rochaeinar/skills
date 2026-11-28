@@ -7,7 +7,7 @@ description: Publica una versión nueva de una app Android en Google Play de pun
 
 Requiere el skill **`play-console`** ya configurado para la app (su `SETUP.md`: cuenta de servicio, `auth`, `register`) y la **firma release** del proyecto (clave de subida). Configuración: `SETUP.md`.
 
-**Producción con modo mantenimiento y espera de la aprobación de Google:** usar el skill **`play-deploy`**. Ese skill llama a este en orden (bump, build, publicación), activa y quita el mantenimiento, y vigila la revisión con verificación doble.
+**Producción con modo mantenimiento y espera de la aprobación de Google:** usar el skill **`bible-play-deploy`**. Ese skill llama a este en orden (bump, build, publicación), activa y quita el mantenimiento, y vigila la revisión con verificación doble.
 
 Todo pasa por `scripts/release.py` (con `python`, **sin `-I`**), ejecutado **desde la raíz del proyecto Android** (o `--project <carpeta>`). Encuentra la carpeta de datos de Play como `play-console` (applicationId → `apps.json`, o `--app <carpeta>`).
 

@@ -1,4 +1,4 @@
-"""Pure decisions of play-deploy (no network, no files): unit-tested in ../tests.
+"""Pure decisions of bible-play-deploy (no network, no files): unit-tested in ../tests.
 
 The question "is the new version in production?" must never be answered from the track's status: a track says
 "completed" the moment the release is sent, while Google is still reviewing it (the mistake of 26.11.19). The only
