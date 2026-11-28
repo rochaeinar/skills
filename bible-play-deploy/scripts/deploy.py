@@ -163,7 +163,7 @@ def git(ctx, *args, check=True):
                        creationflags=CREATE_NO_WINDOW)
     if check and r.returncode != 0:
         raise Stop(f"git {' '.join(args)}: {(r.stderr or r.stdout).strip()}")
-    return r.stdout.strip()
+    return r.stdout.rstrip()  # not strip(): porcelain lines start with a space (" M app/build.gradle")
 
 
 def spawn_detached(ctx, *args):
