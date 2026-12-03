@@ -676,8 +676,9 @@ def bitbucket_request(method, url, body=None):
 def cmd_bitbucket(a):
     if a.action == "auth":
         if not a.here:
-            subprocess.Popen(["cmd", "/c", "start", "Bitbucket", sys.executable, str(Path(__file__)), "bitbucket", "auth",
-                              "--here"])
+            # A new console directly: `start Bitbucket ...` took the unquoted title as the program to run.
+            subprocess.Popen([sys.executable, str(Path(__file__)), "bitbucket", "auth", "--here"],
+                             creationflags=subprocess.CREATE_NEW_CONSOLE)
             print("Opened a separate window: type the Atlassian e-mail and the API token there (hidden).")
             return
         import getpass
@@ -693,10 +694,13 @@ def cmd_bitbucket(a):
         if status != 200:
             fail(f"HTTP {status}: {me}. Token expired or without read:user:bitbucket (SETUP.md).")
         print(f"OK: {me.get('username')} ({me.get('display_name')})")
-        status, ws = bitbucket_request("GET", "https://api.bitbucket.org/2.0/user/permissions/workspaces?pagelen=50")
-        if status == 200:
-            for v in ws.get("values", []):
-                print(f"  workspace {v['workspace']['slug']} ({v.get('permission')})")
+        # /user/permissions/workspaces was retired (404); /user/workspaces replaces it.
+        status, ws = bitbucket_request("GET", "https://api.bitbucket.org/2.0/user/workspaces?pagelen=50")
+        if status != 200:
+            print(f"  (workspaces: HTTP {status}, needs read:workspace:bitbucket)")
+        for v in ws.get("values", []) if status == 200 else []:
+            role = "admin" if v.get("administrator") else "member"
+            print(f"  workspace {v['workspace']['slug']} ({role})")
         return
     # create
     repo = Path(a.repo)
