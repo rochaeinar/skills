@@ -511,8 +511,8 @@ def cmd_legal(args):
         problems.append(f"app: no string with the privacy URL https://{cfg['domain']}/privacy/ (privacy_policy_url)")
     code = " ".join(p.read_text(encoding="utf-8", errors="replace") for p in (module / "src/main").rglob("*")
                     if p.suffix in (".kt", ".java")) + strings
-    for doc in APP_DOCS:  # LegalDocs.Doc.PRIVACY (templates) or an asset path "legal/privacy…"
-        if not re.search(rf"Doc\.{doc.upper()}\b|legal/{doc}", code):
+    for doc in APP_DOCS:  # LegalDocs.Doc.PRIVACY (templates), an asset path "legal/privacy…", or an app's own enum ("privacy.md")
+        if not re.search(rf"Doc\.{doc.upper()}\b|legal/{doc}|\"{doc}\.md\"", code):
             problems.append(f"app: nothing opens the {doc} document (About › documents: LegalDocs.Doc.{doc.upper()})")
 
     # 4. Google Play: the links (and the app-content declarations to complete from the analysis)
