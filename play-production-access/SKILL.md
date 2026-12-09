@@ -26,6 +26,10 @@ El formulario cambia: **las preguntas se toman del formulario vivo**, no de memo
 - Referencia de lo que suele preguntar (para preparar el material, **verificar contra el vivo**): en `references/preguntas.md`.
 
 ## 2. Reunir los hechos (todo con evidencia)
+Primero `references/desarrollador.md`: hechos fijos del desarrollador (reclutamiento por WhatsApp, dispositivos reales
+Android 11-17 Samsung/Xiaomi, unit tests + Maestro, público 18+, comentarios por WhatsApp) que no se vuelven a preguntar.
+Nunca escribir lo que no se hizo (p. ej. "no usé testers pagados").
+
 | Fuente | Qué sale |
 |---|---|
 | `git log` desde el inicio de la prueba (`state.json`) y `progress.py changes` | Cambios hechos durante la prueba, en lenguaje de usuario |
@@ -66,4 +70,5 @@ si Google lo rechaza, guardar el motivo (`note`) y rehacer las respuestas con es
 
 ## Archivos
 - `references/preguntas.md`: lo que suele preguntar el formulario y qué material prepara cada respuesta.
+- `references/desarrollador.md`: hechos fijos del desarrollador, iguales para todas las apps.
 - Respaldo central de todos los skills: `D:/Projects/skills/`.
