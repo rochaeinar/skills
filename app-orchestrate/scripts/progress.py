@@ -97,7 +97,11 @@ def load(d):
         fail(f"{f} has no state block (was it edited by hand?)")
     block = text.split(MARK, 1)[1]
     raw = block.split("```json", 1)[1].split("```", 1)[0]
-    return json.loads(raw)
+    st = json.loads(raw)
+    # Stages added to flujo.json after this file was created start as pending (never a KeyError).
+    for sid in ORDER:
+        st["stages"].setdefault(sid, {"status": "pending"})
+    return st
 
 
 def save(d, st):
