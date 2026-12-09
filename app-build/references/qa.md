@@ -40,7 +40,7 @@ En la fase 6 el rol es el de un **QA exigente**, no el del programador que defie
 - `targetSdk` en la versión que exige Google Play hoy (comprobarlo en la documentación vigente), `minSdk` acordado.
 - AAB, `versionCode`/`versionName` correctos (el skill `app-release` los calcula al publicar).
 - Permisos: solo los necesarios, cada uno con su explicación en la app; permisos especiales (servicio en primer plano y su tipo, Bluetooth, notificaciones) declarados y justificados para el formulario de Play.
-- Seguridad de los datos (Data safety) coherente con lo que la app hace; política de privacidad si se recogen o comparten datos.
+- Seguridad de los datos (Data safety) coherente con lo que la app hace. La política de privacidad, los términos y las licencias **no** los escribe este skill: son de `app-website` (etapa `legal-app`); aquí solo se anota en el informe qué datos maneja la app para que ese skill los use.
 - Ícono adaptativo y monocromo, nombre, pantalla de inicio (splash API).
 - Sin logs de depuración con datos, sin claves en el código, `debuggable` falso en release; RestLog en release con nivel `warn`, sin `rest` ni `overlay`.
 - Accesibilidad básica (el reporte previo al lanzamiento de Play la revisa) y compatibilidad de pantallas.

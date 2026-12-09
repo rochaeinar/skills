@@ -74,7 +74,8 @@ Si `impl/` ya existe: leer `progreso.md` y seguir desde ahí sin repetir fases c
    - Dispositivos: cuáles hay, si se pueden usar emuladores ya creados (nunca se crean nuevos), si se puede instalar/desinstalar la app en ellos (borra datos).
    - Datos: migraciones de la base de datos y si hay usuarios con datos reales que conservar.
    - Lo que el QA necesita del mundo real (una PC, un TV, una cuenta) y que se probará con el doble real si no está.
-   - Lo necesario para Google Play que no sale del código: política de privacidad, firma, `applicationId`, ícono definitivo, ficha.
+   - Lo necesario para Google Play que no sale del código: firma, `applicationId`, ícono definitivo, ficha.
+   - **No se pregunta ni se escribe** la política de privacidad, los términos, las licencias ni el contenido del Acerca de: son de `app-website` (etapa `legal-app`, pasos 1b y 5b), que los redacta desde el código final. Si el diseño tiene Acerca de o enlaces legales, se implementa la pantalla con el punto de entrada y un texto provisional mínimo, y se anota `progress.py todo <carpeta> "Textos legales y Acerca de" --owner claude --stage legal-app`.
 2. Preguntar con `AskUserQuestion` (hasta 4 por vez, la recomendada primero); si son muchas, también se pueden responder editando el archivo. Anotar cada respuesta en `preguntas.md` y `decisiones.md`.
 3. Repetir hasta que no quede **ninguna** pregunta abierta.
 4. Antes de arrancar, un resumen corto: pantallas y variantes, dobles reales, tests y flujos previstos, dispositivos, duración estimada. Desde aquí no se vuelve a preguntar.
@@ -109,7 +110,7 @@ Si `impl/` ya existe: leer `progreso.md` y seguir desde ahí sin repetir fases c
 - Compilar el **release** (R8/minify activado) y correr el humo de Maestro sobre él: muchos errores solo aparecen ahí.
 - **Monkey testing**: `python scripts/monkey.py <paquete> --events 10000` en todos los dispositivos, sobre un escenario de dobles reales (`--scenario`), en debug y en release. Cada crash o ANR es un bug: se reproduce con el mismo `--seed`, se corrige la causa y se agrega el test que lo cubre. Se repite hasta una pasada limpia.
 - **Seguridad (OWASP MASVS)**: la tabla de `references/seguridad.md` completa (almacenamiento, logs sin datos sensibles, red solo HTTPS con `network_security_config`, componentes exportados, dobles fuera del release, permisos que agregan las librerías).
-- Lista de Google Play de `references/qa.md` (targetSdk vigente, permisos justificados, seguridad de datos, política de privacidad, AAB, versionado, 64 bits, ícono adaptativo, sin logs sensibles).
+- Lista de Google Play de `references/qa.md` (targetSdk vigente, permisos justificados, seguridad de datos, AAB, versionado, 64 bits, ícono adaptativo, sin logs sensibles). La política de privacidad y los términos no se escriben ni se revisan aquí: los hace `app-website` en `legal-app`.
 - `impl/qa-informe.md` termina con un veredicto: **listo para producción** o la lista exacta de lo que lo impide.
 - Mensaje final al usuario: corto, con el veredicto, lo implementado (pantallas, variantes, tests, flujos), los dobles reales, las decisiones propias a revisar y lo que queda en manos del usuario (firma, ficha, publicación; lo siguiente lo dice `app-orchestrate`: legal-app, capturas, imagen destacada, web y `play-launch`).
 

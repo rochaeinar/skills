@@ -22,6 +22,15 @@ $P done  <carpeta> <etapa> --note "<resumen de una línea>" --artifact <ruta pri
 - Los archivos de trabajo propios (`design/progreso.md`, `impl/progreso.md`, `play/launch/state.json`…) siguen: son el
   detalle. `PROGRESO.md` es el índice: estado, decisiones, pendientes y enlaces a esos archivos.
 
+## 1b. Una etapa, un dueño
+
+- Cada etapa tiene un solo skill dueño (`flujo.json`). Ningún skill escribe los artefactos de otra etapa: si los
+  necesita, deja `progress.py todo <carpeta> "<qué falta>" --owner claude --stage <etapa dueña>` y sigue.
+  Ejemplo: `app-build` no redacta privacidad, términos ni licencias (son de `app-website`, etapa `legal-app`).
+- Si al empezar una etapa ya hay artefactos escritos por otro skill o a mano, son **un borrador**: se leen, se conserva
+  lo que siga siendo verdad y se rehacen con el método del skill dueño. Nunca se dan por buenos sin su control.
+- Los pendientes del usuario de una etapa los crea su dueño (p. ej. revisar los textos legales: `app-website`).
+
 ## 2. Idempotente: volver a llamarlo es seguro y útil
 
 Al empezar, **antes de hacer nada**:

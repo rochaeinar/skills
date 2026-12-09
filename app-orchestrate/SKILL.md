@@ -90,6 +90,19 @@ cambió** (`changes`).
    hold orchestrate-<slug> --minutes 120 --reason "Claude orquesta <App>" --json`; renovarlo al empezar cada etapa;
    `unhold` al terminar o al parar. Si `running` es false, avisar. Nunca `always on` salvo que el usuario lo pida.
 2. `progress.py init` (no hace nada si ya existe) y `status --json`.
+   **App que ya avanzó sin `PROGRESO.md`** (se crea al retomar): una etapa se marca `done` solo si la hizo **su skill
+   dueño** o pasa **su control** (tabla de abajo). Que existan los archivos no alcanza: si los escribió otro skill o
+   una sesión suelta (p. ej. textos legales escritos durante la implementación), la etapa queda `pending` para su
+   skill, que los toma como borrador. Lo dudoso queda `pending` y se anota con `note`.
+
+   | Etapa | Control para darla por hecha al retomar |
+   |---|---|
+   | init | `app.json`, firma (`appinit.py check`), `CLAUDE.md` |
+   | diseno | `design/entrega.md` y el enlace al lienzo |
+   | implementacion | `impl/qa-informe.md` con veredicto |
+   | legal-app | lo hizo `app-website` (su `content/` en el monorepo) y `web.py legal <slug> --check` da OK |
+   | capturas | `Images/screens/<lang>/<phone\|tablet>/<tema>/` completo para los idiomas de la ficha |
+   | web | `web.py status` con deploy de producción y dominio activo |
 3. Resumir en 3-5 líneas: hecho, en curso, siguiente, lo que le toca al usuario.
 4. **Preguntas**: en modo normal, cada skill hace las suyas al empezar. En modo automático ya se hicieron todas al
    principio (`references/modos.md` §Automático): no se pregunta nada más.
@@ -97,7 +110,9 @@ cambió** (`changes`).
    modo en cada skill) → `done` con nota y artefactos. En fast/ultra, las etapas listas **sin dependencia entre sí** se
    lanzan en paralelo (abajo).
 6. Lo que el skill decidió solo → `decide --by auto`; lo que le falta del usuario → `todo --owner user` (y se sigue con
-   lo que no depende de eso).
+   lo que no depende de eso). Los pendientes del usuario **los crea el skill dueño** de la etapa: el director no
+   inventa pendientes que ese skill ya gestiona (p. ej. "revisar los textos legales" lo pide `app-website` en su
+   informe de `legal-app`, no app-orchestrate).
 7. Al terminar la vuelta (o si el contexto se va a resumir): `status` y un mensaje final con **etapa actual, siguiente
    skill y lo que le toca al usuario**, con rutas exactas.
 
@@ -128,6 +143,8 @@ cambió** (`changes`).
 ## Reglas
 
 - **Un solo lugar**: todo avance, decisión y pendiente va a `PROGRESO.md` con el script. Nada importante solo en el chat.
+- **Una etapa, un dueño** (`flujo.json` → `skill`): solo ese skill hace y cierra su etapa. Si otro skill necesita algo de
+  ella, deja un `todo --owner claude --stage <etapa>` y sigue; nunca la hace a medias por su cuenta.
 - **Idempotente**: correr de nuevo una etapa terminada no rehace nada que no cambió (`references/contrato.md`).
 - **Nunca saltar dependencias** ni controles de los skills (tests, `check` de play-launch, `build` de la web).
 - **Pagos y librerías nuevas**: solo con la aprobación dada al principio (presupuesto en `PROGRESO.md`). Pasarse del
