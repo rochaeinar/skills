@@ -740,9 +740,20 @@ def cmd_approval(args):
     sys.exit(1 if bad else 0)
 
 
+# The approval guards what is SENT to Play. Once the app was submitted (listing-uploaded), later versions
+# (app-release) change the changelogs and the AAB, which are in the approval hash: tracking states that only
+# record what Play already shows (closed test running, production requested, published) do not re-check it.
+TRACKING_STATES = {"closed-test", "production-requested", "in-review-by-google", "published", "rollout-100"}
+
+
+def already_submitted(app):
+    return any(h["to"] == "listing-uploaded" for h in app.state().get("history", []))
+
+
 def cmd_set_state(args):
     for app in pick(args):
-        if STATES.index(args.state) >= STATES.index("waiting-sign-in") and args.state != "stopped":
+        tracking = args.state in TRACKING_STATES and already_submitted(app)
+        if STATES.index(args.state) >= STATES.index("waiting-sign-in") and args.state != "stopped" and not tracking:
             ok, why = approval_valid(app)
             if not ok:
                 fail(f"{app.slug}: cannot move to '{args.state}': approval {why}")
@@ -827,8 +838,10 @@ def play_module():
 
 
 def closed_test_day(app):
+    """Days since the closed test was SENT to Google (the first submission), which is when Play starts
+    counting the 14 days; the closed-test state itself may be recorded later."""
     s = app.state()
-    start = next((h["at"] for h in s["history"] if h["to"] == "closed-test"), None)
+    start = next((h["at"] for h in s["history"] if h["to"] in ("in-review-by-google", "closed-test")), None)
     return (dt.datetime.now() - dt.datetime.fromisoformat(start)).days if start else None
 
 
@@ -856,6 +869,14 @@ def cmd_tick(args):
             except SystemExit:
                 rows = []
             states = {r["state"] for r in rows}
+            if s == "in-review-by-google" and not any(h["to"] == "closed-test" for h in app.state()["history"]):
+                try:
+                    testing = {r["state"] for r in play.release_states(cfg, "alpha")}
+                except SystemExit:
+                    testing = set()
+                if "completed" in testing or "published" in testing:
+                    app.set_state("closed-test", "API: the closed test (alpha) is published")
+                    s = "closed-test"
             if s == "production-requested" and "in-review" in states:
                 app.set_state("in-review-by-google", "API: production release in review")
             elif s in ("production-requested", "in-review-by-google") and "published" in states:
