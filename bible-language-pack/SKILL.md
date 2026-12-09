@@ -64,7 +64,7 @@ Trabajo de cada idioma: `Modules\languages\<código>\` (`pack.json`, `work\work.
 
    **Actualizaciones en la app** (desde 2026-10-29): la pantalla Idiomas ofrece «Actualizar» cuando el manifiesto apunta a otro build de un paquete instalado (otro sha256, o una versión mayor si se instaló antes de que la app guardara el sha256). Lo compartido (`common\en`: quiz_en, coffee_en, references_en) va **dentro de cada paquete** con el mismo nombre de archivo: si cambia, rearmar **todos** los paquetes que lo llevan, o un paquete viejo reinstalado volvería a poner la versión anterior encima de la nueva.
 8. **Subir a R2 y el manifiesto ya no es de este skill**: paso 4, `ship.py cdn <código>` (bible-language-ship), con permiso explícito del usuario.
-9. **La app**: seguir `app-integration.md` (`LanguageConfig`, nombre del idioma, idioma del teléfono, TTS) y probar en el teléfono con la build debug antes de un release (`android-release`). Sin eso, el manifiesto con el idioma nuevo no le hace nada a la app actual.
+9. **La app**: seguir `app-integration.md` (`LanguageConfig`, nombre del idioma, idioma del teléfono, TTS) y probar en el teléfono con la build debug antes de un release (`app-release`). Sin eso, el manifiesto con el idioma nuevo no le hace nada a la app actual.
 
 ## Paso de criterio (pastoral)
 

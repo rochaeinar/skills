@@ -1260,7 +1260,7 @@ def slug(s):
 
 
 def release_date(c):
-    """Date of the app's last release: its versionName is that date (26.10.19 = 2026-10-19, android-release)."""
+    """Date of the app's last release: its versionName is that date (26.10.19 = 2026-10-19, app-release)."""
     gradle = (c["app_repo"] / "app" / "build.gradle").read_text(encoding="utf-8")
     m = re.search(r'versionName\s+"(\d{2})\.(\d{2})\.(\d{2})"', gradle)
     if not m:
@@ -1486,7 +1486,7 @@ def app_integration(pack, default_id, size, obb_name):
     return f"""# Integrar {pack['language_name']} ({lang}) en la app
 
 El paquete `{obb_name}` ya está listo; la app todavía no conoce este idioma. Cambios en `D:\\Projects\\Android\\bible-versions`
-(una versión nueva de la app, con el skill `android-release`):
+(una versión nueva de la app, con el skill `app-release`):
 
 1. `app/src/main/java/com/timeless/bible/ui/language/LanguageManager.java`:
    ```java

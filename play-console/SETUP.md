@@ -70,9 +70,9 @@ python "$env:USERPROFILE\.claude\skills\play-console\scripts\play.py" auth "<rut
 ## 5. Registrar cada app
 
 ```
-python "$env:USERPROFILE\.claude\skills\play-console\scripts\play.py" register "D:\Documents\<App>\play" --package <applicationId> --profile <perfil>
-python "$env:USERPROFILE\.claude\skills\play-console\scripts\play.py" status --app "D:\Documents\<App>\play"
-python "$env:USERPROFILE\.claude\skills\play-console\scripts\play.py" pull --app "D:\Documents\<App>\play" --images
+python "$env:USERPROFILE\.claude\skills\play-console\scripts\play.py" register "D:\Documents\Apps\<App>\play" --package <applicationId> --profile <perfil>
+python "$env:USERPROFILE\.claude\skills\play-console\scripts\play.py" status --app "D:\Documents\Apps\<App>\play"
+python "$env:USERPROFILE\.claude\skills\play-console\scripts\play.py" pull --app "D:\Documents\Apps\<App>\play" --images
 ```
 
 `status` debe listar los idiomas y las versiones de cada pista. Si da 403, falta el paso 3 o todavía no se activó. Si da 404, la app no existe en esa cuenta o no tiene su primera versión (ver "Primer lanzamiento" en SKILL.md).

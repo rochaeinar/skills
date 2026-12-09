@@ -5,11 +5,11 @@ description: Paso 4 de 5 del flujo de idiomas de Bible Versions (Modules/README.
 
 # Idiomas nuevos de Bible Versions: del paquete a "listo para publicar"
 
-**Paso 4 de 5** del flujo de `D:\Documents\BibleVersions\Modules\README.md`. Viene **después** de `bible-language-pack` (paso 2: valida la Biblia, hace el paso de criterio y arma el `.obb` en `Modules\cdn\bible\modules\`) y, si el idioma tiene reflexión traducida, de `bible-devotional-translate` (paso 3); sigue `android-release` (paso 5, el release en Play). Si un idioma no tiene paquete aprobado, decirlo y pasar a ese skill; este no lo ejecuta.
+**Paso 4 de 5** del flujo de `D:\Documents\BibleVersions\Modules\README.md`. Viene **después** de `bible-language-pack` (paso 2: valida la Biblia, hace el paso de criterio y arma el `.obb` en `Modules\cdn\bible\modules\`) y, si el idioma tiene reflexión traducida, de `bible-devotional-translate` (paso 3); sigue `app-release` (paso 5, el release en Play). Si un idioma no tiene paquete aprobado, decirlo y pasar a ese skill; este no lo ejecuta.
 
 Todo pasa por `scripts/ship.py` (con `python`). Config: `Modules\config.json` (`SETUP.md`); el estado de cada idioma en `Modules\languages\<idioma>\ship.json`, el global y el respaldo del teléfono en `Modules\_state\`.
 
-**Lo que este skill nunca hace**: publicar en Play (eso es `android-release`/`play-console`, con el usuario), hacer deploy de la web (`cloudflare-site`), ni push. Sí publica en el CDN (el `.obb` y el manifiesto): la app publicada ignora los idiomas que no conoce, así que no cambia nada para los usuarios.
+**Lo que este skill nunca hace**: publicar en Play (eso es `app-release`/`play-console`, con el usuario), hacer deploy de la web (`app-website`), ni push. Sí publica en el CDN (el `.obb` y el manifiesto): la app publicada ignora los idiomas que no conoce, así que no cambia nada para los usuarios.
 
 **Commits**: el usuario autorizó (2026-10-21) **commits directos a `master`**, sin push, en el repo de la app y en el de la web: uno al terminar cada etapa que los cambia (`app_core`, `app_language`+`strings`+`legal`+`about`, `web`, la corrección de un bug), con un mensaje que diga el idioma y la etapa. Antes de cada commit: tests unitarios verdes y `git status` sin archivos ajenos a la etapa.
 
@@ -82,6 +82,6 @@ Anotados en `D:\Projects\Android\bible-versions\plans\idiomas-pendientes.md` (de
 
 ## Archivos
 
-- `scripts/ship.py`. Los `.bblx` de los versículos clave salen de `Modules\languages\<idioma>\modules\`; `feature` y `web` usan los scripts de los skills `play-feature-graphic` y `cloudflare-site`, buscados por nombre.
+- `scripts/ship.py`. Los `.bblx` de los versículos clave salen de `Modules\languages\<idioma>\modules\`; `feature` y `web` usan los scripts de los skills `play-feature-graphic` y `app-website`, buscados por nombre.
 - `assets/locales.json`: por idioma, la carpeta de Android, el locale de Play (o `null`), las formas de plural, el locale para adb, si es de derecha a izquierda y las voces a probar.
 - `assets/module-credits.seed.json`: los créditos iniciales (inglés y español lite).

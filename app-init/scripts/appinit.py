@@ -1,6 +1,6 @@
 """app-init: sets up a new Android app, or puts an existing one in order, so every other skill
-(app-screen-design, app-design-implementation, cloudflare-site, play-console, android-release,
-play-feature-graphic, app-promo-video) finds what it needs.
+(app-design, app-build, app-website, play-console, app-release,
+play-feature-graphic, promo-video) finds what it needs.
 
 Nothing is changed without --yes: without it every command that writes shows its plan and stops.
 
@@ -297,7 +297,7 @@ def profiles():
                            for t in targets if t.startswith("PromoVideo-YouTube") and "Client" not in t}),
         "bitbucket": BITBUCKET_CRED in targets,
     }
-    cf = SKILL.parent / "cloudflare-site/config.json"
+    cf = SKILL.parent / "app-website/config.json"
     if cf.exists():
         accounts = Path(json.loads(read(cf)).get("repo", "")) / "accounts.json"
         if accounts.exists():
@@ -334,7 +334,7 @@ def refs(old, repo=None):
     if repo:
         roots.append(Path(repo))
     roots.append(SKILL.parent)  # every skill: configs and docs that name data folders
-    cf = SKILL.parent / "cloudflare-site/config.json"
+    cf = SKILL.parent / "app-website/config.json"
     if cf.exists():
         roots.append(Path(json.loads(read(cf)).get("repo", "")) / "sites")
     roots.append(Path(old))

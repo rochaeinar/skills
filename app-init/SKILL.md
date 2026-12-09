@@ -70,13 +70,14 @@ Nuevo: ya incluidas por `scaffold`. Existente: agregar los `include` en `setting
 
 ### 8. Perfiles
 - Play: `python ~/.claude/skills/play-console/scripts/play.py register "<carpeta>/play" --package <id> --profile <perfil>` (solo local: crea `play.json` y registra la app en esta PC; no llama a Google).
-- Cloudflare y YouTube: quedan en `app.json` (`profiles`); `cloudflare-site new` y `app-promo-video` (`"youtube_profile"` en `video.json`) los toman de ahí cuando se usen. No se crea el sitio ni el video aquí.
+- Cloudflare y YouTube: quedan en `app.json` (`profiles`); `app-website new` y `promo-video` (`"youtube_profile"` en `video.json`) los toman de ahí cuando se usen. No se crea el sitio ni el video aquí.
 
 ### 9. Repo en Bitbucket
 - Token una vez por PC: `SETUP.md` (Bitbucket). `appinit.py bitbucket check` lo comprueba y lista los workspaces.
 - `appinit.py bitbucket create <repo> --workspace <ws> --slug <nombre> [--project <KEY>]` → plan → `--yes`: crea el repo **privado** por la API (o reutiliza el que existe), hace `git init` si falta y agrega `origin`. **No hace commit ni push**: eso solo si el usuario lo pide (primer commit: revisar `git status` para que no entre nada de `.gitignore`).
 
 ### 10. Resumen (siempre al final)
+`python ~/.claude/skills/app-orchestrate/scripts/progress.py init <carpeta>` (si falta) y `done <carpeta> init --note "<paquete>"`.
 `appinit.py check <repo>` (OK/WARN/FAIL) y `appinit.py summary <repo>` → mostrar el resumen en Markdown: paquete, lenguaje, repo y remoto, carpeta de la app, firma (alias, credencial, SHA-256), librerías, perfiles, web, controles pendientes y **los siguientes skills en orden** (`templates/next-steps.md`). Cada ⚠️ con su cómo resolverlo.
 
 ## Reglas
@@ -88,6 +89,10 @@ Nuevo: ya incluidas por `scaffold`. Existente: agregar los `include` en `setting
 - Firma: una sola clave por app (debug, release y firma de la app en Play). En el primer lanzamiento se elige en Play **usar la clave propia** (PEPK); nunca dejar que Google genere otra clave de firma sin preguntar.
 - Commit y push solo si el usuario lo pide. En los repos de las librerías, nunca sin permiso.
 - El skill no conoce ningún proyecto concreto: todo sale de `detect`, de `app.json` y de las plantillas.
+
+## Progreso e idempotencia
+
+Cumple `~/.claude/skills/app-orchestrate/references/contrato.md`: registra su avance en `D:\Documents\Apps\<App>\PROGRESO.md` con `progress.py` (`begin`/`note`/`decide`/`todo`/`done`), etapa `init`. Si `begin` dice que falta una etapa anterior, avisar cuál y no seguir salvo que el usuario lo decida. Lee el modo (estándar/fast/ultra, automático) de `PROGRESO.md` y aplica `app-orchestrate/references/modos.md`. Idempotente: `detect` + `check` primero: solo se hacen los pasos que están en ⚠️/❌; con todo en ✅, mostrar el resumen y terminar. Crea `PROGRESO.md` si falta (`progress.py init <carpeta>`).
 
 ## Archivos
 - `scripts/appinit.py`: `detect`, `profiles`, `candidates`, `refs`, `appdir`, `scaffold`, `wire`, `keystore`, `bitbucket`, `check`, `summary`.

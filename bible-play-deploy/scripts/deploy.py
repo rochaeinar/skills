@@ -32,16 +32,16 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SKILLS = HERE.parents[1]
-RELEASE_PY = SKILLS / "android-release" / "scripts" / "release.py"
+RELEASE_PY = SKILLS / "app-release" / "scripts" / "release.py"
 for folder in (HERE, RELEASE_PY.parent, SKILLS / "play-console" / "scripts", SKILLS / "cafecito" / "scripts"):
     sys.path.insert(0, str(folder))
 try:
     import checks
     import cafecito  # the cafecito skill
-    import release   # the android-release skill (it imports play-console's play.py)
+    import release   # the app-release skill (it imports play-console's play.py)
     import play
 except ImportError as e:
-    sys.exit(f"ERROR: a skill this one needs is missing: {e} (android-release, play-console and cafecito)")
+    sys.exit(f"ERROR: a skill this one needs is missing: {e} (app-release, play-console and cafecito)")
 
 CREATE_NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 TERMINAL = {"done", "rejected", "anomaly", "error", "stopped"}

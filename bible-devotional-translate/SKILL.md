@@ -29,7 +29,7 @@ Todo pasa por `scripts/coffee.py` (con `python`). Config: `Modules\config.json` 
 6. `coffee.py validate <idioma>` → `report.md`. Errores (sin traducir, español cambiado, marcas, otra escritura) bloquean el paso siguiente; las advertencias (largo raro, número o emoji que falta, atribución, comillas, palabras en inglés o español, repetidas distintas) se revisan una por una y se corrigen con otra tanda o se justifican en la bitácora del glosario.
 7. `coffee.py build <idioma>`: escribe el módulo (mismo esquema que el original; `Details` con el Id y el código del idioma), lo registra y ajusta `pack.json`.
 8. `pack.py build <idioma>` (skill `bible-language-pack`; necesita el paquete aprobado y `work.db` sin cambios) y luego `coffee.py integrate <idioma>`: pone `dailyImage` (el Id nuevo) y `sizeInBytes` en `languages.json`, solo esas dos líneas. Si el idioma todavía no está en la app (ar, fa, ja, my), queda listo en el paquete y `bible-language-ship` usa ese Id al integrarlo.
-9. **Publicar, con permiso explícito del usuario**: `ship.py cdn <idioma>` (bible-language-ship: sube el `.obb` y publica el manifiesto), y una versión nueva de la app (`languages.json` va dentro del APK; skill `android-release`). Commit en `master` de la app con `languages.json` y `module-ids.json` cuando el usuario lo pida.
+9. **Publicar, con permiso explícito del usuario**: `ship.py cdn <idioma>` (bible-language-ship: sube el `.obb` y publica el manifiesto), y una versión nueva de la app (`languages.json` va dentro del APK; skill `app-release`). Commit en `master` de la app con `languages.json` y `module-ids.json` cuando el usuario lo pida.
 
 Quien ya bajó el idioma no recibe el módulo nuevo: la app descarga cada paquete una vez. Le llega a quien lo baje después de publicar.
 

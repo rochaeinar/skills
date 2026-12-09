@@ -226,7 +226,7 @@ def manifest_facts(apk):
 
 
 def dependency_facts(app):
-    """Release dependencies from cloudflare-site's licence inventory (web.py licenses), if it exists."""
+    """Release dependencies from app-website's licence inventory (web.py licenses), if it exists."""
     inventory = None
     for root in (Path("D:/Projects/websites"),):
         p = root / "sites" / app.slug / "content" / "licenses-inventory.md"

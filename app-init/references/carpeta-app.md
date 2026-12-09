@@ -5,12 +5,19 @@ Todo lo que no es código va en **`D:\Documents\Apps\<App>\`**, con `<App>` en P
 ```
 D:\Documents\Apps\<App>\
   app.json          configuración de la app (un archivo por app, sin secretos)
+  PROGRESO.md       progreso único de la app (app-orchestrate/scripts/progress.py; lo escriben todos los skills)
   README.md         qué va en cada carpeta
   KeyStore\         upload.jks, keystore-info.json, upload_certificate.pem
-  Images\           icon\, screens\<idioma>\, feature-graphic\, promo-video\
-  play\             play.json, listing\, images\, changelogs\  (play-console)
+  Images\icon\      fuente única del ícono y el logo
+  Images\screens\   fuente única de capturas crudas: <idioma>\phone|tablet\light|dark\NN-<pantalla>.png, raw\ (sueltas)
+  Images\feature-graphic\, play-image-text\, promo-video\   salidas de cada skill (feature-graphic.json = paleta y logo de marca)
+  play\             play.json, listing\, images\ (salida lista para subir), changelogs\, launch\  (play-console, play-launch)
+  ad\               anuncio web (promo-ad)
   Docs\             evidencias, licencias, documentos que no son código
 ```
+
+Quién escribe y quién lee cada carpeta, y cómo ordenar carpetas viejas (`Screenshots\`, `Images\web-captures\`,
+`Images\tablet\`): `~/.claude/skills/app-orchestrate/references/carpetas.md`.
 
 ## La referencia desde el repo
 
@@ -58,7 +65,7 @@ signing.signDebug=true
 
 ## Marca → paquete, web y perfiles
 
-| Marca | Paquete | Zona web (cloudflare-site) | Desarrollador |
+| Marca | Paquete | Zona web (app-website) | Desarrollador |
 |---|---|---|---|
 | `erasoft` | `com.erasoft.<app>` | `era-soft.app` | Erasoft |
 | `timeless` | `com.timeless.<app>` | `timelesslabs.app` | Timeless Labs |

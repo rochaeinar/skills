@@ -1,6 +1,6 @@
 # Librerías propias por defecto
 
-Son la opción por defecto en toda app nueva. Room, Timber, otro sync u otro sistema de anuncios solo si el proyecto ya los usa o el usuario lo decide. La guía de uso detallada (arquitectura, seguridad de los logs, sync detrás de un puerto) está en `~/.claude/skills/app-design-implementation/references/librerias-propias.md`: no se duplica aquí.
+Son la opción por defecto en toda app nueva. Room, Timber, otro sync u otro sistema de anuncios solo si el proyecto ya los usa o el usuario lo decide. La guía de uso detallada (arquitectura, seguridad de los logs, sync detrás de un puerto) está en `~/.claude/skills/app-build/references/librerias-propias.md`: no se duplica aquí.
 
 | Librería | Módulo | Fuente | Paquete | Incluirla cuando | Repo |
 |---|---|---|---|---|---|

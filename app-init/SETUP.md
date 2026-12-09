@@ -45,7 +45,7 @@ Al vencer el token: crear otro y repetir el paso 4.
 
 app-init solo **elige** perfiles. Si falta alguno, se configura con el skill que lo usa:
 - Play Console: `play-console/SETUP.md` (cuenta de servicio por cuenta de desarrollador → `PlayConsole@<perfil>`).
-- Cloudflare: `cloudflare-site/SETUP.md` (`CloudflarePages@<perfil>` y `accounts.json`).
-- YouTube: `app-promo-video/SETUP.md` 6.4 (`PromoVideo-YouTube@<perfil>`).
+- Cloudflare: `app-website/SETUP.md` (`CloudflarePages@<perfil>` y `accounts.json`).
+- YouTube: `promo-video/SETUP.md` 6.4 (`PromoVideo-YouTube@<perfil>`).
 
 `appinit.py profiles` muestra los que hay en esta PC.

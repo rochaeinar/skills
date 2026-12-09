@@ -13,12 +13,12 @@ Recopiladas de los `CLAUDE.md` de las apps del usuario (Bible Versions en Java, 
 | Nada de llamadas a la base fuera de los repositorios; los campos de sync solo por métodos del repositorio (`saveNew`, `saveUpdated`, `markDeleted`) y con los enums `ItemStatus` / `SyncStatus` | forever-note, tracker | Un campo de sync puesto a mano rompe la sincronización con Drive |
 | DAL, no Room; tabla nueva = versión nueva + migración explícita | forever-note, tracker, data-access | Las librerías propias son la base común de todas las apps |
 | Librerías propias como módulos de fuente | bible-versions, forever-note, tracker, keyboard-and-mouse | Depurar y corregir en la librería |
-| Logs sin datos sensibles; release en `warn`, sin `rest` ni `overlay` | app-design-implementation (librerías propias), RestLog | Privacidad y Data safety de Play |
+| Logs sin datos sensibles; release en `warn`, sin `rest` ni `overlay` | app-build (librerías propias), RestLog | Privacidad y Data safety de Play |
 | adb fuera del PATH; `MSYS_NO_PATHCONV=1` en Git Bash; respaldar datos antes de tocarlos en el teléfono; `uiautomator dump` para coordenadas | bible-versions (Device Testing) | Errores reales que costaron tiempo |
 | Maestro: por `id`, subflujo de inicio común, nunca `clearState`, `inputText` ASCII, enlaces de prueba solo en debug | bible-versions (`.maestro/README.md`), keyboard-and-mouse | Flujos estables y que no borran los datos del usuario |
 | Credenciales solo en el Administrador de credenciales, escritas en una ventana aparte | bible-versions (CDN), todos los skills | Nunca en el chat ni en archivos |
-| Textos en `strings.xml`, inglés en `values/`; documentos legales solo en inglés | keyboard-and-mouse, cloudflare-site | 30 idiomas sin textos sueltos; los legales no se traducen |
+| Textos en `strings.xml`, inglés en `values/`; documentos legales solo en inglés | keyboard-and-mouse, app-website | 30 idiomas sin textos sueltos; los legales no se traducen |
 | Commit solo si el usuario lo pide; push nunca sin preguntar | todos los skills | El usuario controla su historial |
-| Lenguaje: nuevo → Kotlin; Java sigue Java; híbrido → lo nuevo en Kotlin | app-design-implementation | Coherencia del proyecto |
+| Lenguaje: nuevo → Kotlin; Java sigue Java; híbrido → lo nuevo en Kotlin | app-build | Coherencia del proyecto |
 
 Lo específico de cada app (formato RTF de Forever Note, FCM y SMS de Tracker, módulos bíblicos) **no** va al base: queda en el `CLAUDE.md` de esa app.

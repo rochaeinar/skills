@@ -108,6 +108,10 @@ Requisitos: Python 3 con Pillow, Edge o Chrome. En Windows, Edge ya viene instal
 
 Si algo falla, ajustar el config (o, para cambios de composición, `templates/feature.html`: posiciones `.p-center`, `.p-left`, `.p-right`, ancho de `.copy`) y regenerar. Mostrar el resultado al usuario y dejar la ruta completa del PNG.
 
+## Progreso e idempotencia
+
+Cumple `~/.claude/skills/app-orchestrate/references/contrato.md`: registra su avance en `D:\Documents\Apps\<App>\PROGRESO.md` con `progress.py` (`begin`/`note`/`decide`/`todo`/`done`), etapa `feature-graphic`. Si `begin` dice que falta una etapa anterior, avisar cuál y no seguir salvo que el usuario lo decida. Lee el modo (estándar/fast/ultra, automático) de `PROGRESO.md` y aplica `app-orchestrate/references/modos.md`. Idempotente: regenerar solo los idiomas cuyo config o capturas de origen (`Images/screens/`) cambiaron después del PNG; si nada cambió, decirlo y terminar. Este skill fija la paleta, fuentes y logo de marca que usan play-screenshots, promo-video, promo-ad y app-website.
+
 ## Archivos
 
 - `scripts/build_feature_graphic.py`: el generador.

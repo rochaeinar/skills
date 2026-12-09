@@ -51,14 +51,14 @@ Nunca terminar con "falta la etapa 2" sin el enlace y los pasos. La revisión pu
 
 1. `launch.py init D:/Documents/Apps/<App>`: crea el expediente y registra la app en `play-console` (perfil `profiles.play` de `app.json`).
 2. Build release: `./gradlew :app:assembleRelease :app:bundleRelease` en el repo (firma de `app-init`). Escribir la ruta del AAB en `expediente.aab`.
-3. `launch.py analyze --app <carpeta>`: lee el APK release con `aapt2` (permisos, servicios en primer plano, `targetSdk`) y las dependencias (inventario de `cloudflare-site`, `web.py licenses`). Deriva lo mecánico: ID de publicidad, anuncios, servicios en primer plano, permisos sensibles.
+3. `launch.py analyze --app <carpeta>`: lee el APK release con `aapt2` (permisos, servicios en primer plano, `targetSdk`) y las dependencias (inventario de `app-website`, `web.py licenses`). Deriva lo mecánico: ID de publicidad, anuncios, servicios en primer plano, permisos sensibles.
 4. **Claude responde el resto** en `expediente.json`, leyendo el código de la app y la copia de la política en `policies/snapshots/` (no de memoria): `privacy_policy`, `app_access`, `content_rating` (cada respuesta del cuestionario IARC), `target_audience`, `data_safety`, `news_app`, `government_app`, `financial_features`, `health_apps`, `category`. Cada una con `value`, `evidence`, `rule` y `"status": "answered"`. Lo que dependa de una decisión del usuario (edad mínima, correo público) se le pregunta.
 5. **Textos** (los escribe Claude, verificados en el código; reglas de `play-console` y `REGLAS-FICHA.md` si la app las tiene):
    - Ficha por idioma: `play/listing/<lang>/title.txt` (≤ 30), `short.txt` (≤ 80), `full.txt` (≤ 4000).
    - Notas: `play/changelogs/<lang>/default.txt` (≤ 500).
    - Declaraciones: `launch/texts/fgs-<tipo>.txt` por servicio en primer plano (y `expediente.texts.fgs_<tipo>`), `app-access.txt`, `tester-message.txt`.
 6. **Capturas de la tienda (regla del usuario):** siempre con la **resolución que captura el teléfono**, sin escalar ni recortar el contenido. Solo se quitan la barra de estado (hora, batería) y la de navegación, y se completa el ancho con el color de fondo de la app lo mínimo para no pasar de 2:1. **No** se rehacen en 9:16 aunque la consola escriba "16:9 o 9:16": la consola acepta hasta 2:1 (probado el 2026-11-15). Con un teléfono de 720 px no califican para la promoción de Play (pide 1080 px por lado); eso se acepta.
-   **Recursos** (skills existentes): capturas por idioma con Maestro en `play/images/<lang>/phoneScreenshots/` (y tablets 7"/10"), ícono 512 y `featureGraphic.png` (`play-feature-graphic`), video promocional (`app-promo-video`, el gasto se aprueba en la revisión), **video de cada servicio en primer plano** (flujo Maestro del uso real + `screenrecord`, subido oculto; el enlace va en `expediente.videos.fgs_<tipo>`).
+   **Recursos** (skills existentes): capturas por idioma con Maestro en `play/images/<lang>/phoneScreenshots/` (y tablets 7"/10"), ícono 512 y `featureGraphic.png` (`play-feature-graphic`), video promocional (`promo-video`, el gasto se aprueba en la revisión), **video de cada servicio en primer plano** (flujo Maestro del uso real + `screenrecord`, subido oculto; el enlace va en `expediente.videos.fgs_<tipo>`).
 7. **Seguridad de los datos**: el CSV con los ids de Play (`launch/data-safety.csv`). La plantilla se exporta una vez desde Play Console (*App content > Data safety > Export to CSV*) y se guarda en `templates/data-safety-template.csv`; Claude la llena desde el análisis.
 8. `launch.py check --app <carpeta>`: límites de caracteres, palabras prohibidas por la política de metadatos, tamaños de imágenes, declaraciones con evidencia y regla, coherencia (anuncios y analítica del build contra lo declarado, video y texto por servicio en primer plano, `targetSdk` mínimo, CSV, AAB, contacto), y que la política de privacidad responda. **Sin errores** pasa a `generated`.
 
@@ -99,8 +99,8 @@ Reglas de la consola aprendidas (no repetir los errores):
 ## Después: prueba cerrada, producción, revisión
 
 - `launch.py tick` (diario, Programador de tareas; ver SETUP.md): consulta el estado de revisión por API, cuenta los días de la prueba cerrada y avisa lo que necesita al usuario. Nunca toca pantallas.
-- Día 14: Claude lee el conteo de inscritos (`closed_test_count`), redacta las respuestas de la solicitud de producción a partir de la prueba real (comentarios de los testers, versiones subidas) en `launch/texts/production-answers.txt`, y con la aprobación (o la preaprobación con criterios) corre `production_request`.
-- Aprobada: `play.py promote --from alpha --to production --rollout <production_rollout> --yes`, luego subir al 100 % (`android-release`).
+- Día 14 (≥12 testers): las respuestas del formulario "Solicitar acceso a producción" las redacta el skill **`play-production-access`** desde la prueba real (commits, versiones, comentarios de los testers) en `launch/texts/production-answers.md`; el usuario las copia y envía.
+- Aprobada: `play.py promote --from alpha --to production --rollout <production_rollout> --yes`, luego subir al 100 % (`app-release`).
 - `launch.py status`: todas las apps y su estado. `launch.py next`: lo mismo en palabras para el usuario (dónde revisar, qué hacer, qué falta).
 
 ## Políticas
@@ -118,6 +118,10 @@ Reglas de la consola aprendidas (no repetir los errores):
 | `run`: "STOPPED" con captura y `.aria.yaml` | La pantalla cambió: leer ambos, corregir `screens/<pantalla>.json`, `--dry-run`, y repetir |
 | "The dedicated browser is not running" | `console.py open --profile <perfil>` |
 | `play.py`: HTTP 404 en una edición | La app aún no tiene su primer AAB (pantalla `first_aab`) |
+
+## Progreso e idempotencia
+
+Cumple `~/.claude/skills/app-orchestrate/references/contrato.md`: registra su avance en `D:\Documents\Apps\<App>\PROGRESO.md` con `progress.py` (`begin`/`note`/`decide`/`todo`/`done`), etapa `play-generar`, `play-revision`, `play-ejecutar`, `prueba-cerrada` y `produccion`. Si `begin` dice que falta una etapa anterior, avisar cuál y no seguir salvo que el usuario lo decida. Lee el modo (estándar/fast/ultra, automático) de `PROGRESO.md` y aplica `app-orchestrate/references/modos.md`. Idempotente: el estado propio sigue en `play/launch/state.json` y la aprobación por hash; `PROGRESO.md` refleja cada cambio de etapa. El día 14, las respuestas del formulario de producción las hace el skill `play-production-access` (etapa `acceso-produccion`).
 
 ## Archivos
 

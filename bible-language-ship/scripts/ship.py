@@ -1,6 +1,6 @@
 """Step 4 of 5 of Modules/README.md: from an approved language pack (step 2, bible-language-pack: its .obb in
 Modules/cdn/bible/modules) to a language ready to publish in Bible Versions (everything except the Play release, the
-website deploy and the commits; next: android-release). One stage at a time, with its state in
+website deploy and the commits; next: app-release). One stage at a time, with its state in
 Modules/languages/<lang>/ship.json, so it can run unattended (a /loop) until every language of the tracker is done.
 
   ship.py status                     every language and its stages
@@ -763,7 +763,7 @@ def cmd_web(a):
     if not ok:
         mark(c, a.lang, "web", msg, False)
         sys.exit(1)
-    r = subprocess.run([sys.executable, str(skill_script("cloudflare-site", "scripts/web.py")), "build", c.get("website_slug", "bibleversions")], cwd=c["website_site"].parent.parent)
+    r = subprocess.run([sys.executable, str(skill_script("app-website", "scripts/web.py")), "build", c.get("website_slug", "bibleversions")], cwd=c["website_site"].parent.parent)
     mark(c, a.lang, "web", "texts OK, build OK (not deployed)" if r.returncode == 0 else "build failed", r.returncode == 0)
     sys.exit(r.returncode)
 
@@ -1064,7 +1064,7 @@ def cmd_report(a):
     if not missing:
         mark(c, a.lang, "ready", "listo para publicar")
         tracker_ready(c, a.lang)
-        print(f"\n{a.lang} is READY. Left for the user: the Play release (android-release) and the website deploy (cloudflare-site).")
+        print(f"\n{a.lang} is READY. Left for the user: the Play release (app-release) and the website deploy (app-website).")
     else:
         print(f"\n{a.lang} is not ready: {', '.join(missing)}")
 

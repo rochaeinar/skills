@@ -14,9 +14,9 @@ Everything that is not code lives in `{{APP_DIR}}/` (`appDataDir` in `gradle.pro
 
 | Folder | Content | Used by |
 |---|---|---|
-| `KeyStore/` | the app's single signing key, `keystore-info.json` (public fingerprints), PEPK output | `gradle/signing.gradle`, `android-release` |
-| `Images/` | icon, screenshots, feature graphic, promo videos | `play-feature-graphic`, `app-promo-video`, `cloudflare-site` |
-| `play/` | Play Store listing, changelogs, `play.json` (developer profile) | `play-console`, `android-release` |
+| `KeyStore/` | the app's single signing key, `keystore-info.json` (public fingerprints), PEPK output | `gradle/signing.gradle`, `app-release` |
+| `Images/` | icon, screenshots, feature graphic, promo videos | `play-feature-graphic`, `promo-video`, `app-website` |
+| `play/` | Play Store listing, changelogs, `play.json` (developer profile) | `play-console`, `app-release` |
 | `Docs/` | evidence, licenses, plans that are not code | humans |
 
 Never copy those files into the repo, and never write their paths anywhere else than `gradle.properties` and `app.json`.
@@ -93,4 +93,4 @@ Flows in `.maestro/`. Select by `id` (Compose `testTag` exposed as resource-id),
 
 ## Skills for this app
 
-`app-screen-design` → `app-design-implementation` → `play-feature-graphic` / `app-promo-video` → `cloudflare-site` → `play-console` / `android-release`. Their data goes in the app data folder above.
+`app-design` → `app-build` → `play-feature-graphic` / `promo-video` → `app-website` → `play-console` / `app-release`. Their data goes in the app data folder above.
