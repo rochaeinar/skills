@@ -3,6 +3,8 @@
     python publish.py prepare <video.json> --locale en-US --format horizontal [--variant A]
     python publish.py auth    [<client_secret.json>] [--no-browser] [--profile name]   once per account
     python publish.py check   [--profile name]   is the stored authorization still valid? (no upload)
+    python publish.py verified --profile name   record that the channel is phone-verified (channels.json, versioned)
+    python publish.py thumbnail <video.json> --locale en-US --format vertical [--variant A]   custom thumbnail of an uploaded video
     python publish.py upload  <video.json> --locale en-US --format horizontal [--variant A] [--privacy unlisted] [--profile name]
     python publish.py website <video.json>   the published videos -> the app's website (app-website web.py video)
 
@@ -26,9 +28,15 @@ Google Cloud project per account and a profile name for each, whose credentials 
     PromoVideo-YouTube-Client   user = OAuth client id, secret = client secret (Desktop app client)
     PromoVideo-YouTube          user = channel, secret = refresh token (written by "auth")
 "auth" without the JSON reuses the stored client: enough to authorize again when the token expired.
+
+Custom thumbnails need a phone-verified channel (youtube.com/verify, once per channel, by hand). Which
+channels are verified is kept in ../channels.json (versioned with the skill, no secrets), so no project asks
+again: "verified" records it, "upload" then sets the thumbnail (and skips it, with the hint, on a channel
+not verified yet), and "thumbnail" sets it later on a video already uploaded.
 """
 import argparse
 import base64
+import datetime
 import hashlib
 import http.server
 import json
@@ -273,19 +281,87 @@ def access_token(profile=None):
     return token["access_token"]
 
 
-def check(profile=None):
-    """Refreshes the token and reads the channel: the authorization works, nothing is uploaded."""
-    channel = credential_user(profiled(TOKEN, profile))
-    print(f"YouTube profile: {profile or '(default)'}, stored channel: {channel}")
+CHANNELS = Path(__file__).resolve().parents[1] / "channels.json"
+
+
+def channels():
+    return json.loads(CHANNELS.read_text(encoding="utf-8")) if CHANNELS.exists() else {}
+
+
+def channel_record(profile):
+    return channels().get(profile or "default", {})
+
+
+def phone_verified(profile):
+    return bool(channel_record(profile).get("phone_verified"))
+
+
+def my_channel(profile):
     me, _ = http_json("GET", "https://www.googleapis.com/youtube/v3/channels?part=snippet,status&mine=true",
                       headers={"Authorization": f"Bearer {access_token(profile)}"})
     items = me.get("items", [])
     if not items:
         fail("The token works, but this Google account has no YouTube channel yet: create it at"
              " youtube.com/create_channel (by hand, SETUP.md 6.1), then run check again (no new auth needed).")
-    for item in items:
-        print(f"OK: channel '{item['snippet']['title']}' ({item['id']}),"
-              f" long uploads {item.get('status', {}).get('longUploadsStatus')}")
+    return items[0]
+
+
+def mark_verified(profile):
+    """Records that the profile's channel is phone-verified (the user did youtube.com/verify)."""
+    item = my_channel(profile)
+    data = channels()
+    data[profile or "default"] = {**data.get(profile or "default", {}), "channel_id": item["id"],
+                                  "channel_title": item["snippet"]["title"],
+                                  "phone_verified": datetime.date.today().isoformat()}
+    write_json(CHANNELS, data)
+    print(f"OK: channel '{item['snippet']['title']}' ({item['id']}) recorded as phone-verified in {CHANNELS}"
+          " (commit it in the skills repo).")
+
+
+def check(profile=None):
+    """Refreshes the token and reads the channel: the authorization works, nothing is uploaded."""
+    channel = credential_user(profiled(TOKEN, profile))
+    print(f"YouTube profile: {profile or '(default)'}, stored channel: {channel}")
+    item = my_channel(profile)
+    print(f"OK: channel '{item['snippet']['title']}' ({item['id']}),"
+          f" long uploads {item.get('status', {}).get('longUploadsStatus')}")
+    verified = channel_record(profile).get("phone_verified")
+    print(f"Phone-verified (custom thumbnails): {'yes, since ' + verified if verified else 'not recorded'}")
+    if not verified:
+        hint = f" --profile {profile}" if profile else ""
+        print(f"  Verify it once at youtube.com/verify, then: publish.py verified{hint}")
+
+
+def set_thumbnail(video_id, image, auth_header, profile):
+    """Custom thumbnail; skipped with the hint while the channel is not recorded as phone-verified."""
+    hint = f" --profile {profile}" if profile else ""
+    if not phone_verified(profile):
+        print(f"  thumbnail skipped: the channel is not phone-verified (youtube.com/verify, then"
+              f" 'publish.py verified{hint}' and 'publish.py thumbnail ...')")
+        return False
+    try:
+        http_json("POST", f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={video_id}&uploadType=media",
+                  raw=image.read_bytes(), headers={**auth_header, "Content-Type": "image/jpeg"})
+    except SystemExit:
+        print("  thumbnail FAILED although the channel is recorded as verified: check youtube.com/verify and channels.json")
+        return False
+    print("  thumbnail OK")
+    return True
+
+
+def thumbnail_only(config, locale, fmt, variant, profile=None):
+    """Sets the custom thumbnail of a video already uploaded (e.g. after verifying the channel)."""
+    name = f"promo-{locale}-{fmt}" + (f"-{variant}" if variant else "")
+    pub = config["publish"][locale]
+    done = pub.get("uploaded", {}).get(name) or fail(f"{name} is not uploaded yet (publish.uploaded in video.json)")
+    profile = profile or done.get("profile") or config.get("youtube_profile")
+    folder = prepare(config, locale, fmt, variant)
+    print(f"{name}: {done['url']}")
+    if set_thumbnail(done["id"], folder / "thumbnail.jpg", {"Authorization": f"Bearer {access_token(profile)}"}, profile):
+        path = config["_dir"] / "video.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["publish"][locale]["uploaded"][name]["thumbnail"] = True
+        write_json(path, data)
 
 
 # --- upload ---------------------------------------------------------------------------------------
@@ -358,12 +434,7 @@ def upload(config, locale, fmt, variant, privacy, profile=None):
     url = f"https://youtu.be/{video_id}"
     print(f"Uploaded: {url} (privacy requested {privacy}, YouTube set {real_privacy})")
 
-    try:
-        http_json("POST", f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={video_id}&uploadType=media",
-                  raw=(folder / "thumbnail.jpg").read_bytes(), headers={**auth_header, "Content-Type": "image/jpeg"})
-        print("  thumbnail OK")
-    except SystemExit:
-        print("  thumbnail failed (custom thumbnails need a phone-verified channel): upload thumbnail.jpg by hand")
+    thumb = set_thumbnail(video_id, folder / "thumbnail.jpg", auth_header, profile)
 
     boundary = "promo" + secrets.token_hex(8)
     srt = (folder / meta["captions"]).read_text(encoding="utf-8")
@@ -378,7 +449,7 @@ def upload(config, locale, fmt, variant, privacy, profile=None):
         print(f"  captions failed: upload {meta['captions']} by hand")
 
     pub.setdefault("uploaded", {})[name] = {"id": video_id, "url": url, "privacy": real_privacy,
-                                            "channel": channel, "profile": profile or ""}
+                                            "channel": channel, "profile": profile or "", "thumbnail": thumb}
     path = config["_dir"] / "video.json"
     data = json.loads(path.read_text(encoding="utf-8"))
     data["publish"][locale] = pub
@@ -429,7 +500,7 @@ def update_website(config):
 def main():
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="command", required=True)
-    for cmd in ("prepare", "upload"):
+    for cmd in ("prepare", "upload", "thumbnail"):
         p = sub.add_parser(cmd)
         p.add_argument("video_json")
         p.add_argument("--locale", required=True)
@@ -447,7 +518,12 @@ def main():
     w.add_argument("video_json")
     c = sub.add_parser("check")
     c.add_argument("--profile", default=None, help="Account profile to check")
+    v = sub.add_parser("verified", help="record that the channel is phone-verified (channels.json)")
+    v.add_argument("--profile", default=None)
     args = parser.parse_args()
+    if args.command == "verified":
+        mark_verified(args.profile)
+        return
     if args.command == "check":
         check(args.profile)
         return
@@ -460,6 +536,8 @@ def main():
         return
     if args.command == "prepare":
         prepare(config, args.locale, args.format, args.variant)
+    elif args.command == "thumbnail":
+        thumbnail_only(config, args.locale, args.format, args.variant, args.profile)
     else:
         upload(config, args.locale, args.format, args.variant, args.privacy, args.profile)
 

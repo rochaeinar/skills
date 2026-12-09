@@ -83,7 +83,7 @@ Sin esto el skill igual prepara todo para subir a mano (`publish.py prepare`).
 2. Crear el canal. El menú de la foto no siempre muestra la opción (y cambia con el idioma de la interfaz); lo más seguro es el enlace directo **youtube.com/create_channel**. Alternativas: foto → **Configuración / Settings** → **Crear un canal / Create a channel** (o **Agregar o administrar tus canales / Add or manage your channel(s)**), o entrar a **studio.youtube.com**, que lo pide si no hay canal.
    - **Nombre / Name:** el de la app. **Identificador / Handle:** p. ej. `@<app>app`. **Foto / Picture:** el ícono de la app.
    - Si el menú ya muestra **Tu canal / Your channel**, la cuenta ya tiene uno (con el nombre del perfil): cambiarle el nombre en YouTube Studio → **Personalización / Customization → Información básica / Basic info**.
-3. **Verificar el canal por teléfono** en **youtube.com/verify** (SMS; en inglés, "Verify"). Sin esto no hay miniaturas personalizadas; puede tardar hasta 24 h.
+3. **Verificar el canal por teléfono** en **youtube.com/verify** (SMS; en inglés, "Verify"). Sin esto no hay miniaturas personalizadas; puede tardar hasta 24 h. Una vez verificado: `publish.py verified --profile <perfil>` lo registra en `channels.json` (versionado: no se vuelve a preguntar en ningún proyecto). Canales verificados: erasoft («Era Soft», 2026-12-09).
 
 ### 6.2 Proyecto de Google Cloud (una vez por cuenta)
 
