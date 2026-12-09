@@ -197,9 +197,11 @@ def build_props(config, locale, fmt, manifest=None, variant=None):
         sfx += [{"src": manifest["sfx"]["transition"], "from": starts[i] + s["fishFrom"], "volume": 0.2}
                 for i, s in enumerate(scenes) if s.get("fishFrom") is not None]
     music = None
+    m = config.get("music", {})
     if manifest.get("music"):
-        m = config.get("music", {})
         music = {"src": manifest["music"]["file"], "volume": m.get("volume", 1.0), "ducked": m.get("ducked", 0.6)}
+    elif m.get("file"):  # without AI ("ai": false): a royalty-free file given by the user
+        music = {"src": m["file"], "volume": m.get("volume", 1.0), "ducked": m.get("ducked", 0.6)}
     return {
         "width": width, "height": height, "fps": FPS,
         "appName": config["app_name"], "logo": config.get("logo", "assets/logo.png"),

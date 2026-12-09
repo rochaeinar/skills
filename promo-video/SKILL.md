@@ -14,10 +14,35 @@ Ejemplo real (Bible Versions): `D:/Documents/BibleVersions/Images/promo-video/vi
 ## Flujo (siempre en este orden)
 
 1. **Detectar** (sin preguntar): repo y `app_id`; paleta y logo (`feature-graphic.json` del skill `play-feature-graphic`, o del código); funciones (pantalla de inicio, menú, strings, ficha de Play); flujos de Maestro existentes; claves (`PromoVideo-ElevenLabs`, `PromoVideo-Fal`); herramientas (ffmpeg, Node, Maestro, adb); teléfono (`adb devices`). Mostrar ✅/⚠️ y cómo resolver cada ⚠️.
-2. **Preguntar solo lo que falta** (AskUserQuestion): formatos, idiomas, duración, número de ganchos, presupuesto (por defecto $20).
-3. **Guion para aprobar** (`brief.md`): gancho(s) con texto y escena de IA, escenas con texto en pantalla y frase de la voz, y **costo estimado**. Toda afirmación (p. ej. "hasta 4 versiones") se verifica **en el código**, no en la ficha.
-4. **Producir** por etapas, con pausas para aprobar (ver abajo).
-5. **Entregar:** rutas, gasto real (`costs.json`), lista para publicar. Al subirlo a YouTube, el video va también al sitio de la app si existe (ver «Publicar en YouTube»).
+2. **Cuentas de IA, antes de preguntar nada** (`scripts/accounts.py --budget <presupuesto>`): por cada servicio de pago, si
+   la clave sirve, la suscripción (ElevenLabs: plan, estado, caracteres que quedan, fecha de renovación) y el saldo
+   (fal.ai: USD). El tope real de gasto es el menor entre el presupuesto y el saldo de fal.ai. Mostrar el resultado con
+   ✅/⚠️ y el **costo estimado** del video planeado.
+3. **Preguntar al principio cómo seguir** (AskUserQuestion, una sola ronda), con la recomendada primero según el paso 2:
+   - **Con IA** (las dos cuentas sirven y el costo estimado entra en el tope): voz y música de ElevenLabs, gancho de fal.ai.
+   - **Con IA parcial** (una sola sirve): p. ej. voz de ElevenLabs y gancho con una grabación real; o gancho de IA y
+     video sin voz.
+   - **Sin IA** (ninguna sirve, no hay saldo, o el usuario no quiere gastar): `"ai": false` en `video.json` (ver
+     «Sin IA»), costo $0.
+   - **Recargar / cambiar de plan y esperar**: queda `todo --owner user` con lo que falta (cuánto saldo, qué plan) y
+     el video se pospone sin bloquear las demás etapas.
+   Y lo que falte: formatos, idiomas, duración, número de ganchos, presupuesto (por defecto $20). En modo automático
+   de `app-orchestrate` esto se decidió en el cuestionario inicial: aplicar esa respuesta (si dijo "con IA si hay
+   saldo", el paso 2 decide).
+4. **Guion para aprobar** (`brief.md`): gancho(s) con texto y escena de IA, escenas con texto en pantalla y frase de la voz, y **costo estimado**. Toda afirmación (p. ej. "hasta 4 versiones") se verifica **en el código**, no en la ficha.
+5. **Producir** por etapas, con pausas para aprobar (ver abajo).
+6. **Entregar:** rutas, gasto real (`costs.json`), lista para publicar. Al subirlo a YouTube, el video va también al sitio de la app si existe (ver «Publicar en YouTube»).
+
+## Sin IA (`"ai": false`)
+
+Mismo guion y mismo render, sin servicios de pago:
+- **Gancho**: una grabación real de la app (`"clip"` en la escena `hook`, con `in`/`out` elegidos de la hoja de
+  contacto) en vez de la escena de fal.ai: `render.py` la usa y no exige `broll.py`.
+- **Audio**: sin `audio.py`. El video sale con los textos en pantalla y sin voz; música solo si el usuario da un
+  archivo libre de derechos (`music.file` en `video.json`, ruta relativa) o se publica en TikTok/Reels con una canción
+  de su biblioteca.
+- Todo lo demás igual: capturas con Maestro, hojas de contacto, vistas previas, final 1080p, YouTube.
+- Si después hay saldo, se puede pasar a IA sin regrabar: `"ai": true`, `audio.py` y `broll.py`.
 
 ## Etapas de producción
 

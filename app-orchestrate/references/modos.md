@@ -40,7 +40,9 @@ preguntas) y quitar las que ya responde `app.json` o el código. Siempre:
 4. **Librerías y servicios** (regla: cambiar o agregar una librería, o algo de pago, requiere aprobación aquí): una
    tabla por necesidad con 2-3 opciones (qué es, licencia, costo, pros, contras) y la recomendada; el usuario elige.
    Lo que no esté aprobado aquí no se agrega después: se resuelve con lo aprobado o queda `todo --owner user`.
-5. **Pagos**: presupuesto del video (ElevenLabs, fal.ai; por defecto $20), dominio si hace falta. Tope total.
+5. **Pagos**: presupuesto del video (ElevenLabs, fal.ai; por defecto $20), dominio si hace falta. Tope total. Antes de
+   preguntar, `py ~/.claude/skills/promo-video/scripts/accounts.py --budget <$>`: claves, suscripción y saldo; con eso
+   se ofrece «con IA / IA parcial / sin IA (costo $0) / recargar y posponer».
 6. **Web**: subdominio y cuenta (de `app.json`), aprobar el diseño automáticamente (sí en auto).
 7. **Play**: perfil/cuenta, lista de testers (grupo de Google), correo IARC, países, precio (gratis), si la
    producción queda preaprobada el día 14 con criterios.
