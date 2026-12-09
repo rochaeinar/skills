@@ -9,6 +9,8 @@ La fuente es `flujo.json`; aquí, el porqué de cada flecha. Si una dependencia 
 | `diseno` | init, (arquitectura) | Diseña sobre el código o el texto; las mejoras dependen de los datos reales. |
 | `implementacion` | diseno | Implementa el diseño; sin diseño no hay contra qué medir "100 %". Termina con QA y veredicto. |
 | `legal-app` | implementacion | Privacidad y licencias se redactan **desde el código final** (permisos, SDK, red). Va dentro de la app (Acerca de), así que debe estar antes del AAB que se sube. |
+| `google-oauth` (opcional) | implementacion | Solo apps que inician sesión con Google (synchronizer / Drive): el cliente OAuth Android necesita el paquete y el SHA-1 de la clave final; sin él, el inicio de sesión da DEVELOPER_ERROR. Se salta en apps sin Google Sign-In. |
+| `google-oauth-publicar` (opcional) | google-oauth, web | Google exige página principal, privacidad y términos para publicar el consentimiento; mientras tanto solo los usuarios de prueba pueden iniciar sesión. Va antes de `play-generar` para que los testers de la prueba cerrada puedan usar el respaldo. |
 | `capturas` | implementacion | Capturas de la UI final; si se hacen antes, se rehacen. Corre en paralelo con legal-app (el Acerca de no va en las capturas de la ficha). |
 | `feature-graphic` | capturas | Usa 3 capturas reales por idioma. Fija la **paleta, fuentes y logo de marca** que usan capturas-texto, video, anuncio y web. |
 | `capturas-texto` | capturas, feature-graphic | Mismo estilo que el gráfico; las capturas crudas son su fuente. |

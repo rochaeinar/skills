@@ -70,6 +70,8 @@ ciclos en cualquier momento: app-release (versión nueva), app-bugfix (errores),
 | implementacion | `app-build` | diseno | app completa, tests, Maestro, `impl/qa-informe.md` |
 | legal-app | `app-website` (pasos 1b, 5b) | implementacion | privacidad/términos/licencias + Acerca de **dentro de la app** |
 | capturas | este skill | implementacion | `Images/screens/<lang>/<phone\|tablet>/<light\|dark>/` |
+| google-oauth (opcional: Google Sign-In / Drive) | `google-cloud-oauth` | implementacion | proyecto de Google Cloud, Drive API, consentimiento en prueba, cliente OAuth Android (`app.json` → `google_cloud`) |
+| google-oauth-publicar (opcional) | `google-cloud-oauth` | google-oauth, web | consentimiento en producción con las URLs del sitio (requisito de `play-generar`) |
 | feature-graphic | `play-feature-graphic` | capturas | imagen destacada **y la paleta/logo de marca** (`feature-graphic.json`) |
 | capturas-texto | `play-screenshots` | capturas, feature-graphic | `play/images/<lang>/phoneScreenshots/` |
 | video (opcional, pago) | `promo-video` | implementacion, feature-graphic | video + YouTube |

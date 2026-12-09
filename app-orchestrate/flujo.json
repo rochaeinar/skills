@@ -2,44 +2,315 @@
   "schema": 1,
   "comment": "Etapas de una app, de app-init a producción. deps = obligatorias (done o skipped); soft = se usan si existen y no se esperan (salvo que estén en curso); si se rehacen después, esta etapa queda stale. modes = en qué modos corre la etapa (las demás quedan 'skipped' al iniciar). device = usa el teléfono (nunca dos etapas con device a la vez en el mismo teléfono). paid = gasta dinero (aprobación al principio). user = necesita una acción física del usuario. on_demand = solo cuando se pide (no aparece como siguiente).",
   "stages": [
-    {"id": "init", "title": "Inicializar la app", "skill": "app-init", "deps": [], "modes": ["standard", "fast", "ultra"],
-     "out": "app.json, repo, firma, CLAUDE.md, perfiles"},
-    {"id": "arquitectura", "title": "Arquitectura de features complejos", "skill": "app-architect", "deps": ["init"], "optional": true, "on_demand": true,
-     "modes": ["standard", "fast", "ultra"], "out": "docs/architecture/<feature>.md + ADRs"},
-    {"id": "diseno", "title": "Diseño de pantallas", "skill": "app-design", "deps": ["init"], "soft": ["arquitectura"],
-     "modes": ["standard", "fast", "ultra"], "out": "design/ (Claude Design, strings/en.json)"},
-    {"id": "implementacion", "title": "Implementación + tests + Maestro + QA", "skill": "app-build", "deps": ["diseno"],
-     "device": true, "modes": ["standard", "fast", "ultra"], "out": "código, impl/qa-informe.md, .maestro/"},
-    {"id": "legal-app", "title": "Privacidad, términos, licencias y Acerca de en la app", "skill": "app-website", "deps": ["implementacion"],
-     "modes": ["standard", "fast", "ultra"], "out": "app/src/main/assets/legal/*.md, Acerca de"},
-    {"id": "capturas", "title": "Capturas reales por idioma y tema", "skill": "app-orchestrate", "deps": ["implementacion"],
-     "device": true, "modes": ["standard", "fast", "ultra"], "out": "Images/screens/<lang>/<phone|tablet>/<light|dark>/"},
-    {"id": "feature-graphic", "title": "Imagen destacada", "skill": "play-feature-graphic", "deps": ["capturas"],
-     "modes": ["standard", "fast", "ultra"], "out": "Images/feature-graphic/ (también la paleta y el logo de marca)"},
-    {"id": "capturas-texto", "title": "Capturas de Play con texto", "skill": "play-screenshots", "deps": ["capturas", "feature-graphic"],
-     "modes": ["standard", "fast", "ultra"], "out": "Images/play-image-text/ → play/images/<lang>/phoneScreenshots/"},
-    {"id": "video", "title": "Video promocional", "skill": "promo-video", "deps": ["implementacion", "feature-graphic"],
-     "device": true, "paid": true, "optional": true, "modes": ["standard", "fast"], "out": "Images/promo-video/, YouTube"},
-    {"id": "anuncio", "title": "Anuncio web propio", "skill": "promo-ad", "deps": ["video"], "optional": true,
-     "modes": ["standard", "fast"], "out": "ad/ad.json + <ads_root>/<guid>/"},
-    {"id": "web", "title": "Web de la app en su subdominio", "skill": "app-website", "deps": ["legal-app", "capturas", "feature-graphic"],
-     "soft": ["video"], "modes": ["standard", "fast", "ultra"], "out": "sites/<slug>/, https://<sub>.<zona>"},
-    {"id": "play-generar", "title": "Play: generar expediente, textos, CSV y AAB", "skill": "play-launch", "deps": ["legal-app", "web", "capturas-texto"],
-     "soft": ["video"], "modes": ["standard", "fast", "ultra"], "out": "play/launch/expediente.json, check.json"},
-    {"id": "play-revision", "title": "Play: revisión y aprobación del usuario", "skill": "play-launch", "deps": ["play-generar"], "user": true,
-     "modes": ["standard", "fast", "ultra"], "out": "play/launch/approval.json"},
-    {"id": "play-ejecutar", "title": "Play: crear app, firma PEPK, declaraciones, prueba cerrada", "skill": "play-launch", "deps": ["play-revision"],
-     "user": true, "modes": ["standard", "fast", "ultra"], "out": "app en revisión de Google, prueba cerrada"},
-    {"id": "prueba-cerrada", "title": "Prueba cerrada: 12 testers, 14 días", "skill": "play-launch", "deps": ["play-ejecutar"], "wait_days": 14,
-     "modes": ["standard", "fast", "ultra"], "out": "play/launch/state.json (días, inscritos)"},
-    {"id": "acceso-produccion", "title": "Solicitud de acceso a producción", "skill": "play-production-access", "deps": ["prueba-cerrada"],
-     "user": true, "modes": ["standard", "fast", "ultra"], "out": "play/launch/texts/production-answers.md"},
-    {"id": "produccion", "title": "Producción", "skill": "play-launch", "deps": ["acceso-produccion"],
-     "modes": ["standard", "fast", "ultra"], "out": "versión en producción"}
+    {
+      "id": "init",
+      "title": "Inicializar la app",
+      "skill": "app-init",
+      "deps": [],
+      "modes": [
+        "standard",
+        "fast",
+        "ultra"
+      ],
+      "out": "app.json, repo, firma, CLAUDE.md, perfiles"
+    },
+    {
+      "id": "arquitectura",
+      "title": "Arquitectura de features complejos",
+      "skill": "app-architect",
+      "deps": [
+        "init"
+      ],
+      "optional": true,
+      "on_demand": true,
+      "modes": [
+        "standard",
+        "fast",
+        "ultra"
+      ],
+      "out": "docs/architecture/<feature>.md + ADRs"
+    },
+    {
+      "id": "diseno",
+      "title": "Diseño de pantallas",
+      "skill": "app-design",
+      "deps": [
+        "init"
+      ],
+      "soft": [
+        "arquitectura"
+      ],
+      "modes": [
+        "standard",
+        "fast",
+        "ultra"
+      ],
+      "out": "design/ (Claude Design, strings/en.json)"
+    },
+    {
+      "id": "implementacion",
+      "title": "Implementación + tests + Maestro + QA",
+      "skill": "app-build",
+      "deps": [
+        "diseno"
+      ],
+      "device": true,
+      "modes": [
+        "standard",
+        "fast",
+        "ultra"
+      ],
+      "out": "código, impl/qa-informe.md, .maestro/"
+    },
+    {
+      "id": "legal-app",
+      "title": "Privacidad, términos, licencias y Acerca de en la app",
+      "skill": "app-website",
+      "deps": [
+        "implementacion"
+      ],
+      "modes": [
+        "standard",
+        "fast",
+        "ultra"
+      ],
+      "out": "app/src/main/assets/legal/*.md, Acerca de"
+    },
+    {
+      "id": "capturas",
+      "title": "Capturas reales por idioma y tema",
+      "skill": "app-orchestrate",
+      "deps": [
+        "implementacion"
+      ],
+      "device": true,
+      "modes": [
+        "standard",
+        "fast",
+        "ultra"
+      ],
+      "out": "Images/screens/<lang>/<phone|tablet>/<light|dark>/"
+    },
+    {
+      "id": "google-oauth",
+      "title": "Google Cloud: proyecto, Drive API, consentimiento (prueba) y cliente OAuth Android",
+      "skill": "google-cloud-oauth",
+      "deps": [
+        "implementacion"
+      ],
+      "optional": true,
+      "modes": [
+        "standard",
+        "fast",
+        "ultra"
+      ],
+      "out": "app.json google_cloud (proyecto, Drive API, cliente Android); solo apps con Google Sign-In / Drive"
+    },
+    {
+      "id": "google-oauth-publicar",
+      "title": "Google Cloud: publicar el consentimiento (URLs de la web)",
+      "skill": "google-cloud-oauth",
+      "deps": [
+        "google-oauth",
+        "web"
+      ],
+      "optional": true,
+      "modes": [
+        "standard",
+        "fast",
+        "ultra"
+      ],
+      "out": "Google Auth Platform en producción (página principal, privacidad, términos, dominio)"
+    },
+    {
+      "id": "feature-graphic",
+      "title": "Imagen destacada",
+      "skill": "play-feature-graphic",
+      "deps": [
+        "capturas"
+      ],
+      "modes": [
+        "standard",
+        "fast",
+        "ultra"
+      ],
+      "out": "Images/feature-graphic/ (también la paleta y el logo de marca)"
+    },
+    {
+      "id": "capturas-texto",
+      "title": "Capturas de Play con texto",
+      "skill": "play-screenshots",
+      "deps": [
+        "capturas",
+        "feature-graphic"
+      ],
+      "modes": [
+        "standard",
+        "fast",
+        "ultra"
+      ],
+      "out": "Images/play-image-text/ → play/images/<lang>/phoneScreenshots/"
+    },
+    {
+      "id": "video",
+      "title": "Video promocional",
+      "skill": "promo-video",
+      "deps": [
+        "implementacion",
+        "feature-graphic"
+      ],
+      "device": true,
+      "paid": true,
+      "optional": true,
+      "modes": [
+        "standard",
+        "fast"
+      ],
+      "out": "Images/promo-video/, YouTube"
+    },
+    {
+      "id": "anuncio",
+      "title": "Anuncio web propio",
+      "skill": "promo-ad",
+      "deps": [
+        "video"
+      ],
+      "optional": true,
+      "modes": [
+        "standard",
+        "fast"
+      ],
+      "out": "ad/ad.json + <ads_root>/<guid>/"
+    },
+    {
+      "id": "web",
+      "title": "Web de la app en su subdominio",
+      "skill": "app-website",
+      "deps": [
+        "legal-app",
+        "capturas",
+        "feature-graphic"
+      ],
+      "soft": [
+        "video"
+      ],
+      "modes": [
+        "standard",
+        "fast",
+        "ultra"
+      ],
+      "out": "sites/<slug>/, https://<sub>.<zona>"
+    },
+    {
+      "id": "play-generar",
+      "title": "Play: generar expediente, textos, CSV y AAB",
+      "skill": "play-launch",
+      "deps": [
+        "legal-app",
+        "web",
+        "capturas-texto",
+        "google-oauth-publicar"
+      ],
+      "soft": [
+        "video"
+      ],
+      "modes": [
+        "standard",
+        "fast",
+        "ultra"
+      ],
+      "out": "play/launch/expediente.json, check.json"
+    },
+    {
+      "id": "play-revision",
+      "title": "Play: revisión y aprobación del usuario",
+      "skill": "play-launch",
+      "deps": [
+        "play-generar"
+      ],
+      "user": true,
+      "modes": [
+        "standard",
+        "fast",
+        "ultra"
+      ],
+      "out": "play/launch/approval.json"
+    },
+    {
+      "id": "play-ejecutar",
+      "title": "Play: crear app, firma PEPK, declaraciones, prueba cerrada",
+      "skill": "play-launch",
+      "deps": [
+        "play-revision"
+      ],
+      "user": true,
+      "modes": [
+        "standard",
+        "fast",
+        "ultra"
+      ],
+      "out": "app en revisión de Google, prueba cerrada"
+    },
+    {
+      "id": "prueba-cerrada",
+      "title": "Prueba cerrada: 12 testers, 14 días",
+      "skill": "play-launch",
+      "deps": [
+        "play-ejecutar"
+      ],
+      "wait_days": 14,
+      "modes": [
+        "standard",
+        "fast",
+        "ultra"
+      ],
+      "out": "play/launch/state.json (días, inscritos)"
+    },
+    {
+      "id": "acceso-produccion",
+      "title": "Solicitud de acceso a producción",
+      "skill": "play-production-access",
+      "deps": [
+        "prueba-cerrada"
+      ],
+      "user": true,
+      "modes": [
+        "standard",
+        "fast",
+        "ultra"
+      ],
+      "out": "play/launch/texts/production-answers.md"
+    },
+    {
+      "id": "produccion",
+      "title": "Producción",
+      "skill": "play-launch",
+      "deps": [
+        "acceso-produccion"
+      ],
+      "modes": [
+        "standard",
+        "fast",
+        "ultra"
+      ],
+      "out": "versión en producción"
+    }
   ],
   "cycles": [
-    {"id": "release", "skill": "app-release", "when": "versión nueva (también durante la prueba cerrada, a la pista alpha)"},
-    {"id": "bugfix", "skill": "bugfix", "when": "un crash o error (Play Console, testers, QA)"},
-    {"id": "feature", "skill": "app-architect", "when": "un feature nuevo complejo: arquitectura antes de diseñar o programar"}
+    {
+      "id": "release",
+      "skill": "app-release",
+      "when": "versión nueva (también durante la prueba cerrada, a la pista alpha)"
+    },
+    {
+      "id": "bugfix",
+      "skill": "bugfix",
+      "when": "un crash o error (Play Console, testers, QA)"
+    },
+    {
+      "id": "feature",
+      "skill": "app-architect",
+      "when": "un feature nuevo complejo: arquitectura antes de diseñar o programar"
+    }
   ]
 }
