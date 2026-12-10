@@ -283,9 +283,17 @@ class Flow:
             self.shot(f"listing-{lang}")
         self.ai_assets()
 
+    def ai_assets_only(self):
+        """The AI label step alone, when the listing went up through the API (play.py push-listing): since
+        2026-12 the console's listing editor uses an asset library that `listing` cannot drive."""
+        self.go("store-listings/default/edit")
+        self.ai_assets()
+
     def ai_assets(self):
         ai = self.decl("ai_assets")   # e.g. {"icon": true, "featureGraphic": false, "phoneScreenshots": false}
-        self.click("button", "Siguiente", last=True); console.settle(self.p)
+        nxt = self.p.get_by_role("button", name="Siguiente")
+        if nxt.count() and nxt.last.is_visible():   # already on step 2 after a rerun
+            nxt.last.click(); console.settle(self.p)
         if not any(ai.values()):
             self.p.get_by_text("No etiquetar recursos", exact=True).click()
         else:
@@ -349,7 +357,13 @@ class Flow:
         self.p.get_by_role("dialog").last.get_by_role("button", name="Envía cambios a revisión").click()
         self.p.wait_for_timeout(8000)
         self.p.reload(wait_until="domcontentloaded"); console.settle(self.p)
-        sent = "en proceso de revisión" in self.p.locator("body").inner_text()
+        # The publishing page renders the review box a few seconds after load (with the faster settle it was
+        # read too early and said False while the changes were in review, 2026-12-10): wait for it.
+        try:
+            self.p.get_by_text(re.compile(r"en proceso de revisi[oó]n")).first.wait_for(state="visible", timeout=20000)
+            sent = True
+        except Exception:
+            sent = False
         print("  sent for review:", sent)
         self.shot("sent-for-review")
         if sent:
@@ -364,14 +378,14 @@ def main():
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
-    ap.add_argument("flow", choices=["all", "declarations", "store-settings", "listing", "closed-test",
+    ap.add_argument("flow", choices=["all", "declarations", "store-settings", "listing", "ai-assets", "closed-test",
                                      "release-notes", "send-review", "pending"])
     ap.add_argument("--app", required=True)
     args = ap.parse_args()
     f = Flow(args.app)
     try:
         steps = {"declarations": f.declarations, "store-settings": f.store_settings, "listing": f.listing,
-                 "closed-test": f.closed_test, "release-notes": f.release_notes, "send-review": f.send_review,
+                 "ai-assets": f.ai_assets_only, "closed-test": f.closed_test, "release-notes": f.release_notes, "send-review": f.send_review,
                  "pending": f.pending}
         order = ["declarations", "store-settings", "listing", "closed-test", "release-notes", "send-review"]
         for name in (order if args.flow == "all" else [args.flow]):
