@@ -82,15 +82,24 @@ def site_urls(cfg):
         return None
     base = f"https://{domain}"
     urls = {"home": f"{base}/", "privacy": f"{base}/privacy/", "terms": f"{base}/terms/"}
+    return urls if all(url_answers(u) for u in urls.values()) else None
+
+
+# Cloudflare answers 403 to Python's default User-Agent (learned 2026-12-09 with interviewprep.era-soft.app,
+# which answered 200 to a browser): the check sends a browser-like one.
+BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) google-cloud-oauth-check"
+
+
+def url_answers(url, opener=None):
     import urllib.request
-    for url in urls.values():
-        try:
-            with urllib.request.urlopen(url, timeout=15) as r:
-                if r.status != 200:
-                    return None
-        except Exception:
-            return None
-    return urls
+    request = urllib.request.Request(url, headers={"User-Agent": BROWSER_UA})
+    try:
+        with (opener or urllib.request.urlopen)(request, timeout=15) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
 
 
 def branding_links(b, project, cfg, urls, dry):
