@@ -2206,3 +2206,5 @@ Personalization"
 PSL_DATA_USAGE_RESPONSES:PSL_DEVICE_ID:DATA_USAGE_SHARING_PURPOSE,PSL_ACCOUNT_MANAGEMENT,,MULTIPLE_CHOICE,"Data usage and handling (Device or other identifiers)
 Why is this user data shared? Select all that apply.
 Account management"
+PSL_SUPPORTED_ACCOUNT_CREATION_METHODS,PSL_ACM_NONE,,MULTIPLE_CHOICE,"Account creation: my app does not allow users to create an account (other options: export a fresh template from Play Console)"
+PSL_HAS_OUTSIDE_APP_ACCOUNTS,,,MAYBE_REQUIRED,"Can users log in with accounts created outside the app? (Play accepts it only with PSL_ACM_NONE)"

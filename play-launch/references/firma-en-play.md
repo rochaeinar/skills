@@ -38,3 +38,9 @@ El modelo de las apps del usuario (skill `app-init`): **una sola clave por app**
 - Automatic protection: https://support.google.com/googleplay/android-developer/answer/10183279
 - Installer check: https://support.google.com/googleplay/android-developer/answer/15621622
 - Post-quantum en Android: https://blog.google/security/security-for-the-quantum-era-implementing-post-quantum-cryptography-in-android/
+
+## Hallazgo 2026-12-09 (Interview Prep): "la clave de carga debe ser diferente"
+- Al guardar *Cambiar clave* → *almacén de claves Java* con solo el `output.zip`, la consola mostró "Por motivos de seguridad, la clave de carga debe ser diferente a la clave de implementación" y no guardó.
+- Repetido subiendo además un certificado de carga nuevo (*Mostrar instrucciones* → *Subir el certificado de clave de carga*), guardó: la clave de firma de la app quedó la propia (93:EA…, sin "criptografía cuántica").
+- Pero la API después rechazó el AAB firmado con la clave de carga nueva ("signed with the wrong key … expected SHA1 de la clave propia"): Play dejó como clave de subida la misma clave propia. El AAB firmado con la clave única subió bien y `verify-signing` dio OK.
+- Conclusión: el modelo de una sola clave sigue funcionando; si aparece el aviso, subir un certificado de carga (cualquiera) para poder guardar, y subir el AAB con la clave propia. Comprobar con la API qué SHA-1 espera (el error lo dice) en lugar de las huellas de la página, que muestran la misma huella en las dos secciones.
