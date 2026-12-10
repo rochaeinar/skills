@@ -196,16 +196,20 @@ def evidence_dir(app=None, out=None):
 
 def settle(page, timeout=30000):
     """Play Console is a single-page app: wait until its loading screen is gone and the page stops changing."""
-    try:   # the console keeps polling in the background: network idle may never come
-        page.wait_for_load_state("networkidle", timeout=15000)
+    # The console keeps polling in the background, so "networkidle" never comes: waiting 15 s for it on
+    # every navigation made each declaration take 1-2 minutes (2026-12-09). DOM ready + loading screen gone.
+    page.wait_for_load_state("domcontentloaded")
+    # The es-419 loading text stays in the DOM after loading and Playwright still sees it as visible: waiting
+    # for it to hide burned 30 s on every screen (measured 2026-12-09). Wait for the app shell instead.
+    try:
+        page.locator("main, [role=main]").first.wait_for(state="visible", timeout=timeout)
     except Exception:
-        page.wait_for_load_state("domcontentloaded")
-    for text in ("Loading Google Play Console", "Cargando Google Play Console"):
-        try:
-            page.get_by_text(text).first.wait_for(state="hidden", timeout=timeout)
-        except Exception:
-            pass
-    page.wait_for_timeout(1500)
+        pass
+    try:   # Angular progress bars / spinners while a section loads
+        page.locator("mat-progress-bar, mat-spinner, [role=progressbar][aria-busy=true]").first.wait_for(state="hidden", timeout=8000)
+    except Exception:
+        pass
+    page.wait_for_timeout(700)
     dismiss_survey(page)
 
 

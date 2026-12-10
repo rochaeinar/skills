@@ -151,9 +151,17 @@ class Flow:
         cr = self.decl("content_rating")
         if any(v for k, v in cr.items() if k != "category"):
             launch.fail("Content rating with any 'yes' answer: record those questions first")
-        self.click("button", "Responder el cuestionario")
-        box = [b for b in self.p.locator("input[type=email], input[type=text]").all() if b.is_visible()]
-        box[-1].fill(self.exp.get("iarc_email") or self.exp["contact"]["email"])
+        # Entry varies (2026-12-09): "Responder el cuestionario" the first time; on the overview of a
+        # questionnaire left half done, "editar" continues it ("Comenzar un nuevo cuestionario" would restart).
+        for name in ("Responder el cuestionario", "editar"):
+            start = self.p.get_by_role("button", name=name, exact=True)
+            if start.count() and start.first.is_visible():
+                start.first.click(); console.settle(self.p)
+                break
+        # The e-mail field has no type attribute and renders a moment later (2026-12-09): wait for the textbox.
+        box = self.p.get_by_role("textbox").last
+        box.wait_for(state="visible", timeout=30000)
+        box.fill(self.exp.get("iarc_email") or self.exp["contact"]["email"])
         self.p.get_by_role("radio", name="El resto de los tipos de app").check()
         self.p.get_by_role("checkbox", name="Acepto las Condiciones de Uso", exact=False).check()
         self.click("button", "Siguiente", last=True)
