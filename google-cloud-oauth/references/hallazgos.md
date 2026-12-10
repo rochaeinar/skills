@@ -59,3 +59,8 @@ La consola sale en el idioma de la cuenta (hoy español). Los selectores se basa
   de prueba, hasta 100) y el paso se salta con el motivo.
 - Sin logotipo: subir uno dispara la verificación de marca.
 - Correo de soporte y de contacto: la cuenta verificada (aparece en la lista; se elige por hash, nunca por texto fijo).
+
+## 2026-12-09 · Marca: dominio autorizado (Interview Prep)
+- "Agregar un dominio" crea una fila `input[formcontrolname="domain"]` (placeholder `example.com`). El último input visible es el buscador de la consola: no usarlo.
+- Para saber si ya está el dominio, mirar los valores de esos inputs, no el texto de la página: las URL lo contienen y el aviso "Falta el dominio era-soft.app" también.
+- Cloudflare responde 403 al User-Agent de Python: la comprobación de las URL del sitio usa uno de navegador.

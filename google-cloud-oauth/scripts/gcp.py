@@ -118,7 +118,11 @@ class Browser:
     def evidence(self, name):
         EVIDENCE.mkdir(parents=True, exist_ok=True)
         path = EVIDENCE / f"{dt.datetime.now():%Y%m%d-%H%M%S}-{name}.png"
-        self.page.screenshot(path=str(path), full_page=True)
+        try:
+            self.page.screenshot(path=str(path), full_page=True, timeout=60000)
+        except Exception as error:  # evidence only: a slow console screenshot never stops a step (2026-12-09)
+            print(f"  (no evidence screenshot {name}: {type(error).__name__})")
+            return None
         return path
 
     def fields(self):

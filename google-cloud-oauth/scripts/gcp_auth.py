@@ -102,6 +102,13 @@ def url_answers(url, opener=None):
 
 
 
+def needs_authorized_domain(input_values, zone):
+    """True unless one input already holds exactly the zone. Looking for the zone in the page text was
+    wrong (2026-12-09): the home, privacy and terms URLs contain it, and so does Google's own warning
+    "Falta el dominio era-soft.app", so the domain was never added and Save stayed disabled."""
+    return not any((v or "").strip().lower() == zone.lower() for v in input_values)
+
+
 def branding_links(b, project, cfg, urls, dry):
     """Branding: home page, privacy, terms and the authorized domain (all required to publish)."""
     b.go(f"{CONSOLE}/auth/branding?project={project}", settle=7000)
@@ -115,11 +122,21 @@ def branding_links(b, project, cfg, urls, dry):
         return
     for label, value in fields.items():
         page.get_by_label(re.compile(label, re.I)).first.fill(value)
-    if zone not in b.text():
+    values = [i.input_value() for i in page.locator("input:visible").all()]
+    if needs_authorized_domain(values, zone):
         _btn(page, r"(Agregar un dominio|Add domain)").click()
         page.wait_for_timeout(1000)
-        page.locator("input:visible").filter(has_not_text="@").last.fill(zone)
-    _btn(page, r"^\s*(Guardar|Save)\s*$").click()
+        # The new row is formcontrolname="domain" (placeholder example.com); "the last visible input" was the
+        # console's search box (2026-12-09).
+        page.locator('input[formcontrolname="domain"]:visible').last.fill(zone)
+    save = _btn(page, r"^\s*(Guardar|Save)\s*$")
+    page.wait_for_timeout(1000)
+    if save.get_attribute("aria-disabled") == "true":
+        # Nothing changed (already saved) or a field is still missing: Google's warning tells which.
+        if re.search(r"(Falta el dominio|Missing domain)", b.text()):
+            raise SystemExit("Branding: Google still says the authorized domain is missing; see references/hallazgos.md")
+        return ok("branding links already saved")
+    save.click()
     page.wait_for_timeout(5000)
     b.evidence("auth-branding-links")
 
