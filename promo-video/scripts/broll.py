@@ -7,7 +7,7 @@ Usage:
 video.json:
     "broll": {
       "draft_model": "fal-ai/veo3.1/lite",  "draft_resolution": "720p",
-      "upscale_model": "fal-ai/topaz/upscale/video", "upscale_factor": 1.5,
+      "upscale_model": "fal-ai/bytedance-upscaler/upscale/video", "upscale_params": {"target_resolution": "1080p"},
       "final_model": "fal-ai/veo3.1",       "final_resolution": "1080p",   (only with --regenerate)
       "seconds": 4, "negative_prompt": "..."
     }
@@ -144,7 +144,7 @@ def main():
     cfg = config.get("broll", {})
     upscale = args.stage == "final" and not args.regenerate
     default_model = {"placeholder": "fal-ai/flux/dev", "draft": "fal-ai/veo3.1/lite", "final": "fal-ai/veo3.1"}
-    model = (cfg.get("upscale_model", "fal-ai/topaz/upscale/video") if upscale
+    model = (cfg.get("upscale_model", "fal-ai/bytedance-upscaler/upscale/video") if upscale
              else cfg.get(f"{args.stage}_model", default_model[args.stage]))
     resolution = cfg.get(f"{args.stage}_resolution", "720p" if args.stage == "draft" else "1080p")
     still = args.stage == "placeholder"
@@ -163,7 +163,10 @@ def main():
             factor = float(cfg.get("upscale_factor", 1.5))
             h = sha("upscale", model, {"source": draft, "factor": factor})
             rel = f"broll-library/video/{h}.mp4"
-            body = {"video_url": draft, "upscale_factor": factor, "H264_output": True}
+            # Each upscaler has its own inputs: "upscale_params" in video.json (Topaz: upscale_factor, H264_output;
+            # ByteDance: target_resolution). Topaz left fal in 2026-12: fal-ai/bytedance-upscaler/upscale/video.
+            params = cfg.get("upscale_params", {"upscale_factor": factor, "H264_output": True})
+            body = {"video_url": draft, **params}
             jobs.append({"variant": variant, "body": body, "rel": rel, "cached": resolve(config, rel).exists()})
             continue
         if still:
