@@ -80,3 +80,8 @@ python "$env:USERPROFILE\.claude\skills\play-console\scripts\play.py" pull --app
 ## Varias cuentas de desarrollador
 
 Repetir 2 a 4 con cada cuenta, cada una con su nombre de perfil (`--profile timeless`, `--profile otrodev`). Cada app guarda su perfil en su `play.json`, así que nunca se publica con la cuenta equivocada.
+
+### Hallazgo 2026-12-09 (Interview Prep): permiso para apps en borrador
+- Una app nueva (todavía borrador) no deja que la API valide un edit de la ficha (`edits:validate` → 403 "The caller does not have permission") aunque la cuenta de servicio tenga "Administrar la presencia en Play Store". Subir el AAB y las pistas sí funciona.
+- Solución: en *Usuarios y permisos* → la cuenta de servicio → *Permisos de la cuenta* → *Administrar permisos*, marcar **"Crear, editar y eliminar apps en borrador"** → *Aplicar* → *Guardar cambios* → confirmar **"Sí"**. Después `push-listing` publicó la ficha en 67 s. Darlo una vez por cuenta al configurar la cuenta de servicio.
+- El editor de la ficha de la consola cambió (biblioteca de recursos): por eso la ficha se sube por la API, no por `console_flows.py listing`.
