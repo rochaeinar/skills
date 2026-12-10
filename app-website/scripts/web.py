@@ -949,7 +949,7 @@ def published_videos(folder):
         for name, up in ((pub or {}).get("uploaded") or {}).items():
             if not isinstance(up, dict) or not up.get("id") or up.get("privacy") == "private":
                 continue
-            fmt = next((f for f in PROMO_FORMATS if f"-{f}" in name), "horizontal")
+            fmt = next((f for f in PROMO_FORMATS if f"-{f}" in name), "vertical")
             out.setdefault(locale.lower(), {}).setdefault(fmt, (name, up["id"]))
     return out
 
@@ -989,8 +989,8 @@ def video_plan(cfg, fmt=None):
         return None, None, {}
     videos = published_videos(folder)
     per_lang = {lang: video_for(videos, lang) for lang in cfg["locales"]}
-    if not fmt:  # the format published for the most languages of the site (a tie: horizontal)
-        fmt = max(PROMO_FORMATS, key=lambda f: (sum(1 for v in per_lang.values() if v and f in v), f == "horizontal"))
+    if not fmt:  # the format published for the most languages of the site (a tie: vertical, the default format)
+        fmt = max(PROMO_FORMATS, key=lambda f: (sum(1 for v in per_lang.values() if v and f in v), f == "vertical"))
     chosen = {lang: v[fmt] for lang, v in per_lang.items() if v and fmt in v}
     return folder, fmt, chosen
 

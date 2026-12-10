@@ -1,11 +1,11 @@
 """Publishing a promo video on YouTube: everything for the upload, and the upload itself.
 
-    python publish.py prepare <video.json> --locale en-US --format horizontal [--variant A]
+    python publish.py prepare <video.json> --locale en-US [--format vertical] [--variant A]
     python publish.py auth    [<client_secret.json>] [--no-browser] [--profile name]   once per account
     python publish.py check   [--profile name]   is the stored authorization still valid? (no upload)
     python publish.py verified --profile name   record that the channel is phone-verified (channels.json, versioned)
     python publish.py thumbnail <video.json> --locale en-US --format vertical [--variant A]   custom thumbnail of an uploaded video
-    python publish.py upload  <video.json> --locale en-US --format horizontal [--variant A] [--privacy unlisted] [--profile name]
+    python publish.py upload  <video.json> --locale en-US [--format vertical] [--variant A] [--privacy unlisted] [--profile name]
     python publish.py website <video.json>   the published videos -> the app's website (app-website web.py video)
 
 prepare writes upload/<name>/ next to video.json, enough to upload by hand in YouTube Studio:
@@ -504,7 +504,7 @@ def main():
         p = sub.add_parser(cmd)
         p.add_argument("video_json")
         p.add_argument("--locale", required=True)
-        p.add_argument("--format", default="horizontal")
+        p.add_argument("--format", default="vertical")  # vertical only by default (user rule, 2026-12-09)
         p.add_argument("--variant", default=None)
         p.add_argument("--profile", default=None, help="YouTube account profile (default: video.json youtube_profile)")
         if cmd == "upload":

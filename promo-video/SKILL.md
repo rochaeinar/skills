@@ -1,11 +1,13 @@
 ---
 name: promo-video
-description: Crea y edita videos promocionales de apps móviles para TikTok, Reels, YouTube Shorts, YouTube y la ficha de Google Play (9:16 y 16:9, varios idiomas, variantes A/B de gancho), con grabaciones reales de la app hechas por Maestro, voz y música de ElevenLabs, escenas de IA de fal.ai para el gancho y composición en Remotion. Úsalo cuando pidan un "video promocional", "video para TikTok/YouTube/Play", "anuncio de la app", "promo", o cambiar uno ya hecho.
+description: Crea y edita videos promocionales de apps móviles para TikTok, Reels, YouTube Shorts, YouTube y la ficha de Google Play (9:16 por defecto; 16:9 solo si se pide, varios idiomas, variantes A/B de gancho), con grabaciones reales de la app hechas por Maestro, voz y música de ElevenLabs, escenas de IA de fal.ai para el gancho y composición en Remotion. Úsalo cuando pidan un "video promocional", "video para TikTok/YouTube/Play", "anuncio de la app", "promo", o cambiar uno ya hecho.
 ---
 
 # Videos promocionales de apps
 
 **Antes del primer uso en una PC o cuenta nueva: `SETUP.md`** (herramientas, teléfono, ElevenLabs, fal.ai, YouTube y Google Cloud, paso a paso).
+
+**Formato por defecto: solo vertical (9:16)** (regla del usuario, 2026-12-09). El horizontal (16:9) se agrega solo si el usuario lo pide explícitamente: no se pregunta, no se graba aparte, no se renderiza ni se sube.
 
 Todo sale de un `video.json` por app. Los scripts graban, generan y renderizan; Claude decide, revisa con Read y pide aprobación. **Nunca grabar ni gastar antes de tener la aprobación del usuario.**
 
@@ -26,7 +28,7 @@ Ejemplo real (Bible Versions): `D:/Documents/BibleVersions/Images/promo-video/vi
      «Sin IA»), costo $0.
    - **Recargar / cambiar de plan y esperar**: queda `todo --owner user` con lo que falta (cuánto saldo, qué plan) y
      el video se pospone sin bloquear las demás etapas.
-   Y lo que falte: formatos, idiomas, duración, número de ganchos, presupuesto (por defecto $20). En modo automático
+   Y lo que falte (sin preguntar el formato: siempre vertical salvo pedido): idiomas, duración, número de ganchos, presupuesto (por defecto $20). En modo automático
    de `app-orchestrate` esto se decidió en el cuestionario inicial: aplicar esa respuesta (si dijo "con IA si hay
    saldo", el paso 2 decide).
 4. **Guion para aprobar** (`brief.md`): gancho(s) con texto y escena de IA, escenas con texto en pantalla y frase de la voz, y **costo estimado**. Toda afirmación (p. ej. "hasta 4 versiones") se verifica **en el código**, no en la ficha.
@@ -128,7 +130,7 @@ Orden de aprobación: voz (muestras en `review/voces/`) → imágenes temporales
 
 - Miniatura: por defecto el gancho a 1,8 s; con `publish.<locale>.thumbnail` (p. ej. la imagen destacada de Play) usa esa imagen entera en 1280×720 sobre una copia desenfocada de sí misma.
 - **Canal verificado por teléfono** (requisito de las miniaturas propias): se registra **una sola vez por canal** en `channels.json` (versionado con el skill, sin secretos) con `publish.py verified --profile <perfil>` después de que el usuario lo verifica en youtube.com/verify. Antes de pedírselo a nadie, mirar `channels.json` o `publish.py check`: si el canal ya figura, no se pregunta nunca más. `upload` pone la miniatura solo en canales registrados (si no, la salta con el aviso); `publish.py thumbnail <video.json> --locale <l> --format <f> [--variant A]` la pone después en un video ya subido.
-- `publish.py prepare video.json --locale <l> --format horizontal [--variant A]` → `upload/<nombre>/`: `video.mp4`, `thumbnail.jpg` (1280×720, el gancho), `captions-<lang>.srt` (de los tiempos de la voz), `title.txt`, `description.txt`, `tags.txt`, `metadata.json` y `CHECKLIST.md` con los pasos para subirlo a mano. Textos en `video.json` → `publish.<locale>`.
+- `publish.py prepare video.json --locale <l> [--format vertical] [--variant A]` → `upload/<nombre>/`: `video.mp4`, `thumbnail.jpg` (1280×720, el gancho), `captions-<lang>.srt` (de los tiempos de la voz), `title.txt`, `description.txt`, `tags.txt`, `metadata.json` y `CHECKLIST.md` con los pasos para subirlo a mano. Textos en `video.json` → `publish.<locale>`.
 - `publish.py auth [<client_secret.json>] [--no-browser] [--profile <nombre>]` (una vez por cuenta): OAuth de escritorio con PKCE; guarda `PromoVideo-YouTube-Client[@perfil]` y `PromoVideo-YouTube[@perfil]`. Sin el JSON reutiliza el cliente guardado (para volver a autorizar si el token venció). El usuario usa contenedores de Firefox: siempre `--no-browser` y pasarle el enlace. **Varias cuentas de Google:** un proyecto de Google Cloud y un perfil por cuenta; cada app elige el suyo con `"youtube_profile"` en `video.json` (ver SETUP.md 6.4). ElevenLabs y fal.ai son compartidos.
 - `publish.py check [--profile <nombre>]`: renueva el token y lee el canal, sin subir nada. Correrlo antes de `upload`; con `invalid_grant`, ver SETUP.md 6.2.6 y 6.3.
 - `publish.py upload ... [--privacy unlisted]`: videos.insert + miniatura + subtítulos, con `embeddable`, `selfDeclaredMadeForKids: false` y `containsSyntheticMedia: true`. Lee la privacidad real: los proyectos de API **sin auditoría** quedan forzados a privado (documentación oficial); entonces se cambia en Studio si se puede, o se sube a mano con el CHECKLIST. Guarda el id y el enlace en `video.json` (`publish.<locale>.uploaded`), así nunca sube dos veces.
@@ -139,7 +141,7 @@ Orden de aprobación: voz (muestras en `review/voces/`) → imágenes temporales
 ## Publicar (decirlo siempre al entregar)
 
 - **TikTok:** etiqueta "Contenido generado por IA" (escenas con personas). La versión sin música (`-voz.mp4`) no se genera por defecto: solo con `--voz` cuando el usuario la pida explícitamente (p. ej. para elegir canción de la biblioteca comercial de TikTok).
-- **YouTube / Google Play:** horizontal con música; público u oculto, **sin monetización**, inserción permitida, "contenido alterado o sintético: sí"; pegar en Play Console el enlace sin parámetros. Play abre YouTube y se ve completo.
+- **YouTube / Google Play:** el vertical con música (o el horizontal si se pidió); público u oculto, **sin monetización**, inserción permitida, "contenido alterado o sintético: sí"; pegar en Play Console el enlace sin parámetros. Play abre YouTube y se ve completo.
 
 ## Claves
 

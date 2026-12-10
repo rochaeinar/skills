@@ -358,7 +358,7 @@ def local_texts(cfg, lang):
 
 def local_video(cfg, lang):
     """listing/<lang>/video.txt, or the YouTube link publish.py saved in the promo video.json, of the
-    format in play.json "video": {"format": "vertical"} (default horizontal)."""
+    format in play.json "video": {"format": "vertical"} (default vertical: promo videos are vertical only by default, 2026-12-09)."""
     f = cfg["_dir"] / "listing" / lang / "video.txt"
     if f.exists():
         return f.read_text(encoding="utf-8").strip()
@@ -367,7 +367,7 @@ def local_video(cfg, lang):
     if src and rel(cfg, src).exists():
         promo = json.loads(rel(cfg, src).read_text(encoding="utf-8"))
         uploaded = (promo.get("publish", {}).get(lang) or {}).get("uploaded", {})
-        fmt = conf.get("format", "horizontal")
+        fmt = conf.get("format", "vertical")
         matching = [v for k, v in uploaded.items() if f"-{fmt}" in k]
         if matching:
             return matching[-1]["url"]
