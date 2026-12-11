@@ -18,6 +18,7 @@ Cada comando **muestra su plan y no cambia nada hasta que se repite con `--yes`*
 | Comando | Qué hace |
 |---|---|
 | `check` | Comprueba el token y lista los workspaces, los proyectos y los valores por defecto |
+| `projects [--json]` | Lista numerada de los proyectos del workspace, con cuántos repos tiene cada uno y sus nombres, para elegir |
 | `status <carpeta>` | Muestra git, `origin`, si el repo remoto existe, la rama y lo que falta subir |
 | `create <carpeta> [opciones] [--yes]` | Crea el repo **privado** (o reutiliza el que existe), hace `git init` si falta, agrega `origin` y completa el `.gitignore`. **No hace commit ni push** |
 | `push <carpeta> [-m "mensaje"] [--allow ruta ...] [--yes]` | Si no hay commits, hace el primero con todo lo que no está ignorado. Después hace `git push -u origin <rama>`. Antes revisa los secretos |
@@ -26,7 +27,7 @@ Cada comando **muestra su plan y no cambia nada hasta que se repite con `--yes`*
 Opciones de `create`:
 - `--slug` (por defecto, el nombre de la carpeta en kebab-case);
 - `--workspace` (por defecto, el de `config.json`);
-- `--project KEY`, o `--new-project KEY --project-name "Nombre"` para crear un proyecto nuevo;
+- `--project KEY`, `--project none` (proyecto por defecto del workspace) o `--new-project KEY --project-name "Nombre"` para crear uno nuevo. **Si el repo es nuevo y no se indica proyecto**, `create` muestra la lista de proyectos: en una terminal pregunta el número; si lo corre Claude, se detiene con código 3 para que el usuario elija;
 - `--description`;
 - `--branch` (por defecto `master`, como el resto de los repos);
 - `--ignore PATRÓN ...` para los patrones propios del proyecto;
@@ -36,7 +37,11 @@ Opciones de `create`:
 ## Flujo
 
 1. Corre `check`. Si falla, ve a la sección Token.
-2. **Decide con el usuario** el slug y el proyecto, mostrándole la lista de `check`. Hoy hay un proyecto por área: `MOBILE` (Android), `NODE`, `BIB` y otros. Si ninguno encaja, propón uno nuevo con `--new-project`. No inventes un proyecto sin preguntar.
+2. **El usuario elige el proyecto de una lista; nunca lo elige Claude.**
+   - Corre `projects --json`. Muéstrale al usuario **todos** los proyectos como una lista numerada, con su clave, nombre y algunos de sus repos, y agrega al final "Sin proyecto" y "Crear uno nuevo".
+   - Pregúntale con `AskUserQuestion`. Esa herramienta acepta como máximo 4 opciones: pon la lista completa en el texto de la pregunta, como opciones los 3 proyectos más probables según el contenido de la carpeta, y "Sin proyecto". El usuario escribe cualquier otra clave en "Other".
+   - No recomiendes ni elijas por tu cuenta. No crees un proyecto si el usuario no lo pidió.
+   - El slug por defecto es el nombre de la carpeta: confírmalo en la misma pregunta solo si no es obvio.
 3. Corre `create <carpeta> ...` sin `--yes` y muestra el plan. Revisa que el `.gitignore` cubra lo que no debe subir: bases de datos, salidas generadas, datos personales. Lo que falte, agrégalo con `--ignore`.
 4. Corre `create ... --yes`.
 5. **Solo si el usuario pidió commit o push:**
@@ -59,7 +64,7 @@ El skill usa la credencial **`Bitbucket-API`** del Administrador de credenciales
   - `read:user`, `read:workspace` y `read:project` para `check`;
   - `read:repository` y `write:repository` para el push;
   - `admin:repository` para crear repos;
-  - `admin:project:bitbucket` para crear proyectos con `--new-project` (el token actual no lo tiene: sin él, crea el proyecto a mano en la web y usa `--project KEY`).
+  - `admin:project:bitbucket` para crear proyectos con `--new-project`. El token actual no lo tiene: sin él, crea el proyecto a mano en la web y luego elígelo de la lista.
 - **El token nunca pasa por el chat, la línea de comandos ni un archivo.** Las llamadas a la API lo leen de la credencial. `git push` lo recibe por variables de entorno del proceso, con el usuario `x-bitbucket-api-token-auth` (verificado el 2026-12-11), así que no queda en `.git/config`.
 - Los tokens vencen (como máximo, 1 año). Si un día responde 401, crea uno nuevo, guárdalo con `auth` y actualiza el respaldo en Bitwarden.
 

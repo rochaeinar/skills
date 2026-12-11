@@ -3,8 +3,10 @@
 
     repocreate.py check                        token, user, workspaces, projects, defaults
     repocreate.py auth                         separate window to store the API token (Bitbucket-API, shared with app-init)
+    repocreate.py projects [--workspace W] [--json]   projects with their repos, to choose one
     repocreate.py status <path>                git, origin, remote repo, branch, ahead/behind
-    repocreate.py create <path> [--slug S] [--workspace W] [--project KEY | --new-project KEY --project-name N]
+    repocreate.py create <path> [--slug S] [--workspace W] [--project KEY|none | --new-project KEY --project-name N]
+                         (no project given for a new repo: lists the projects and asks; exit 3 if not a terminal)
                          [--public] [--description D] [--branch B] [--no-gitignore] [--ignore PAT ...] [--yes]
     repocreate.py push <path> [--message M] [--allow PATH ...] [--yes]
                          first commit if there is none + push -u origin <branch>; secret scan first.
@@ -229,6 +231,62 @@ def cmd_check(a):
             print(f"    projects: HTTP {st} (needs read:project:bitbucket)")
 
 
+def list_projects(ws):
+    """[(key, name, [repo slugs])] of a workspace, in Bitbucket's order."""
+    st, pr = api("GET", f"/workspaces/{ws}/projects?pagelen=100&fields=values.key,values.name")
+    if st != 200:
+        fail(f"HTTP {st} listing projects of {ws} (needs read:project:bitbucket): {pr}")
+    repos, url = {}, f"{API}/repositories/{ws}?pagelen=100&fields=next,values.slug,values.project.key"
+    while url:
+        st, page = api("GET", url)
+        if st != 200:
+            break
+        for r in page.get("values", []):
+            repos.setdefault((r.get("project") or {}).get("key"), []).append(r["slug"])
+        url = page.get("next")
+    return [(p["key"], p["name"], sorted(repos.get(p["key"], []))) for p in pr.get("values", [])]
+
+
+def print_projects(ws, projects):
+    print(f"Projects in {ws}:")
+    for i, (key, name, repos) in enumerate(projects, 1):
+        sample = ", ".join(repos[:5]) + (f" … (+{len(repos) - 5})" if len(repos) > 5 else "")
+        print(f"  {i:>2}. {key:<8} {name:<16} {len(repos):>3} repos  {sample}")
+
+
+def choose_project(ws):
+    """Project for a new repo when none was given: interactive in a terminal, otherwise list and stop."""
+    projects = list_projects(ws)
+    print_projects(ws, projects)
+    ans = None
+    if sys.stdin.isatty():
+        try:
+            ans = input("Project number or key (Enter = none, 'new' = create one): ").strip()
+        except EOFError:
+            ans = None   # no real terminal (e.g. run by Claude): list and stop
+    if ans is not None:
+        if not ans:
+            return None
+        if ans.lower() == "new":
+            fail("repeat with --new-project KEY --project-name \"Name\"")
+        if ans.isdigit() and 1 <= int(ans) <= len(projects):
+            return projects[int(ans) - 1][0]
+        keys = {k.upper(): k for k, _, _ in projects}
+        return keys.get(ans.upper()) or fail(f"unknown project {ans!r}")
+    print("\nChoose one and repeat: --project KEY | --project none | --new-project KEY --project-name \"Name\"")
+    sys.exit(3)
+
+
+def cmd_projects(a):
+    cfg = config()
+    ws = workspace_of(a, cfg)
+    projects = list_projects(ws)
+    if a.json:
+        print(json.dumps([{"key": k, "name": n, "repos": r} for k, n, r in projects], ensure_ascii=False))
+    else:
+        print_projects(ws, projects)
+
+
 def cmd_status(a):
     repo = Path(a.path).resolve()
     if not (repo / ".git").exists():
@@ -291,6 +349,8 @@ def cmd_create(a):
     ws = workspace_of(a, cfg)
     slug = a.slug or slugify(repo.name)
     project = a.new_project or a.project or cfg.get("default_project")
+    if project and project.lower() == "none":
+        project = None
     branch = a.branch or cfg.get("default_branch") or "master"
     remote = f"https://bitbucket.org/{ws}/{slug}.git"
 
@@ -300,6 +360,8 @@ def cmd_create(a):
         changes.append(f"repository {ws}/{slug} already exists "
                        f"({'private' if existing.get('is_private') else 'PUBLIC'}): reuse it")
     elif st == 404:
+        if not (a.new_project or a.project or cfg.get("default_project")):
+            project = choose_project(ws)
         if a.new_project:
             pst, _ = api("GET", f"/workspaces/{ws}/projects/{a.new_project}")
             if pst != 200:
@@ -453,6 +515,7 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("auth"); s.add_argument("--here", action="store_true", help=argparse.SUPPRESS)
     sub.add_parser("check")
+    s = sub.add_parser("projects"); s.add_argument("--workspace"); s.add_argument("--json", action="store_true")
     s = sub.add_parser("status"); s.add_argument("path")
     s = sub.add_parser("create"); s.add_argument("path")
     s.add_argument("--slug"); s.add_argument("--workspace"); s.add_argument("--project")
@@ -463,7 +526,7 @@ def main(argv=None):
     s = sub.add_parser("push"); s.add_argument("path"); s.add_argument("--message", "-m")
     s.add_argument("--allow", nargs="*"); s.add_argument("--yes", action="store_true")
     a = ap.parse_args(argv)
-    {"auth": cmd_auth, "check": cmd_check, "status": cmd_status, "create": cmd_create, "push": cmd_push}[a.cmd](a)
+    {"auth": cmd_auth, "check": cmd_check, "projects": cmd_projects, "status": cmd_status, "create": cmd_create, "push": cmd_push}[a.cmd](a)
 
 
 if __name__ == "__main__":
