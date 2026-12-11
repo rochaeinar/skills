@@ -59,7 +59,7 @@ El skill usa la credencial **`Bitbucket-API`** del Administrador de credenciales
   - `read:user`, `read:workspace` y `read:project` para `check`;
   - `read:repository` y `write:repository` para el push;
   - `admin:repository` para crear repos;
-  - para crear proyectos, el permiso de administrar proyectos.
+  - `admin:project:bitbucket` para crear proyectos con `--new-project` (el token actual no lo tiene: sin él, crea el proyecto a mano en la web y usa `--project KEY`).
 - **El token nunca pasa por el chat, la línea de comandos ni un archivo.** Las llamadas a la API lo leen de la credencial. `git push` lo recibe por variables de entorno del proceso, con el usuario `x-bitbucket-api-token-auth` (verificado el 2026-12-11), así que no queda en `.git/config`.
 - Los tokens vencen (como máximo, 1 año). Si un día responde 401, crea uno nuevo, guárdalo con `auth` y actualiza el respaldo en Bitwarden.
 

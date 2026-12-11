@@ -341,7 +341,7 @@ def cmd_create(a):
                 pst, pr = api("POST", f"/workspaces/{ws}/projects",
                               {"key": a.new_project, "name": a.project_name, "is_private": True})
                 if pst not in (200, 201):
-                    fail(f"HTTP {pst} creating project: {pr}. A 403 means the token cannot create projects "
+                    fail(f"HTTP {pst} creating project: {pr}. A 403 means the token lacks admin:project:bitbucket: "
                          "(SKILL.md, Token).")
                 print(f"Created project {a.new_project}")
         body = {"scm": "git", "is_private": not a.public, "fork_policy": "no_public_forks"}
