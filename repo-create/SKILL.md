@@ -34,6 +34,23 @@ Opciones de `create`:
 - `--no-gitignore`;
 - `--public`, **solo si el usuario lo pide explícitamente**.
 
+## El `.gitignore` por defecto
+
+`create` solo agrega las reglas que faltan. Compara sin la `/` inicial ni la final, así que `/.gradle/` y `.gradle` cuentan como la misma regla. Nunca borra ni reordena lo que ya hay.
+
+| Bloque | Cuándo | Qué agrega |
+|---|---|---|
+| Secretos | siempre | `.env*`, `*.jks`, `*.keystore`, `keystore.properties`, `*.p12`, `*.pfx`, `*.pem`, `*.key`, `credentials*.json`, `service-account*.json`, `local.properties`, `.claude/settings.local.json` |
+| Logs y temporales | siempre | `*.log`, `logs/`, `*.tmp`, `*.swp` |
+| Claude Code | siempre | `.claude/worktrees/` |
+| Editores y sistema | siempre | `.vscode/`, `.DS_Store`, `Thumbs.db`, `desktop.ini`; `.idea/` entero, salvo en Android |
+| Android | hay `gradlew`, `build.gradle(.kts)`, `settings.gradle(.kts)` o `*/src/main/AndroidManifest.xml` | Lo mismo que la plantilla de `app-init` (`*.iml`, `.gradle`, `build/`, `/captures`, `.externalNativeBuild`, `.cxx`, `.kotlin/`, las partes personales de `.idea/`) y además `*.apk`, `*.aab`, `/app/release/` y `*.hprof` |
+| Python | hay `*.py`, `pyproject.toml` o `requirements.txt` | `__pycache__/`, `*.pyc`, `.venv/`, `venv/`, `*.egg-info/`, `.pytest_cache/`, `.mypy_cache/`, `.ruff_cache/`, `.coverage`, `htmlcov/` |
+| Node | hay `package.json` o `*.mjs` | `node_modules/`, `dist/`, `npm-debug.log*`, `.npm/`, `.astro/`, `.wrangler/`. `package.json` y `package-lock.json` sí se versionan |
+| SQLite | hay un `*.db` o `*.sqlite` en la raíz | `*.db*`, `*.sqlite*` |
+
+En Android, `google-services.json` **no se bloquea** al hacer push. Su clave de API la restringe Firebase por paquete y firma, y la plantilla de `app-init` también lo versiona.
+
 ## Flujo
 
 1. Corre `check`. Si falla, ve a la sección Token.

@@ -36,17 +36,29 @@ API = "https://api.bitbucket.org/2.0"
 GIT_USER = "x-bitbucket-api-token-auth"   # git over HTTPS with an API token (verified 2026-12-11)
 DEFAULTS = {"default_workspace": None, "default_project": None, "default_branch": "master"}
 
-ALWAYS_IGNORE = [  # secrets and per-machine files: in every repo
-    ".env", ".env.*", "*.jks", "*.keystore", "*.p12", "*.pfx", "*.pem", "*.key",
-    "credentials*.json", "service-account*.json", "local.properties", ".claude/settings.local.json",
-    ".DS_Store", "Thumbs.db",
-]
-STACK_IGNORE = {
-    "python": ["__pycache__/", "*.pyc", ".venv/", "venv/", "*.egg-info/", ".pytest_cache/"],
-    "node": ["node_modules/", "dist/", "npm-debug.log*", ".astro/", ".wrangler/"],
-    "gradle": [".gradle/", "build/", "*.iml", ".idea/", "captures/", ".cxx/", ".externalNativeBuild/"],
-    "sqlite": ["*.db", "*.db-wal", "*.db-shm", "*.sqlite"],
+ALWAYS_IGNORE = {  # in every repo, by block
+    "secrets and per-machine files": [
+        ".env", ".env.*", "*.jks", "*.keystore", "keystore.properties", "*.p12", "*.pfx", "*.pem", "*.key",
+        "credentials*.json", "service-account*.json", "local.properties", ".claude/settings.local.json",
+    ],
+    "logs and temporary files": ["*.log", "logs/", "*.tmp", "*.swp"],
+    "Claude Code": [".claude/worktrees/"],
+    "editors and OS": [".vscode/", ".DS_Store", "Thumbs.db", "desktop.ini"],
 }
+JETBRAINS_ALL = [".idea/"]   # whole .idea/ except in Android repos (they share code style)
+STACK_IGNORE = {
+    "python": ["__pycache__/", "*.pyc", ".venv/", "venv/", "*.egg-info/", ".pytest_cache/",
+               ".mypy_cache/", ".ruff_cache/", ".coverage", "htmlcov/"],
+    "node": ["node_modules/", "dist/", "npm-debug.log*", ".npm/", ".astro/", ".wrangler/"],
+    # Same as app-init's Kotlin template (templates/project-kotlin/.gitignore) + build outputs
+    "android": ["*.iml", ".gradle", "build/", "/captures", ".externalNativeBuild", ".cxx", ".kotlin/",
+                "/.idea/caches", "/.idea/libraries", "/.idea/modules.xml", "/.idea/workspace.xml",
+                "/.idea/navEditor.xml", "/.idea/assetWizardSettings.xml",
+                "*.apk", "*.aab", "/app/release/", "*.hprof"],
+    "sqlite": ["*.db", "*.db-wal", "*.db-shm", "*.db-journal", "*.sqlite", "*.sqlite3"],
+}
+# Files whose content matches SECRET_TEXT but are meant to be committed (only a note, never a block)
+KNOWN_PUBLIC = {"google-services.json"}   # Firebase config: its API key is restricted by package/SHA
 SECRET_NAME = re.compile(r"(^|/)(\.env(\..*)?|.*\.(jks|keystore|p12|pfx|pem|key)|credentials.*\.json|"
                          r"service-account.*\.json|id_rsa|id_ed25519)$", re.I)
 SECRET_TEXT = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_\-]{35}|"
@@ -317,27 +329,36 @@ def detect_stacks(repo):
         found.add("python")
     if "package.json" in names or any_file("*.mjs"):
         found.add("node")
-    if names & {"build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts"}:
-        found.add("gradle")
+    if names & {"build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts", "gradlew"} \
+            or next(repo.glob("*/src/main/AndroidManifest.xml"), None):
+        found.add("android")
     if any(p.suffix in (".db", ".sqlite") for p in repo.iterdir() if p.is_file()):
         found.add("sqlite")
     return sorted(found)
 
 
+def norm(pattern):
+    """'/.gradle/' and '.gradle' are the same rule for the duplicate check."""
+    return pattern.strip().strip("/")
+
+
 def gitignore_changes(repo, extra=()):
     path = repo / ".gitignore"
-    have = set(path.read_text(encoding="utf-8", errors="replace").split()) if path.exists() else set()
+    text = path.read_text(encoding="utf-8", errors="replace") if path.exists() else ""
+    have = {norm(l) for l in text.splitlines() if l.strip() and not l.lstrip().startswith("#")}
+    stacks = detect_stacks(repo)
+    wanted = list(ALWAYS_IGNORE.items())
+    if "android" not in stacks:
+        wanted.append(("JetBrains IDEs", JETBRAINS_ALL))
+    wanted += [(st, STACK_IGNORE[st]) for st in stacks]
+    if extra:
+        wanted.append(("this project", list(extra)))
     blocks = []
-    missing = [p for p in ALWAYS_IGNORE if p not in have]
-    if missing:
-        blocks.append(("secrets and per-machine files", missing))
-    for stack in detect_stacks(repo):
-        m = [p for p in STACK_IGNORE[stack] if p not in have]
+    for title, pats in wanted:
+        m = [p for p in pats if norm(p) not in have]
+        have |= {norm(p) for p in m}
         if m:
-            blocks.append((stack, m))
-    m = [p for p in extra if p not in have]
-    if m:
-        blocks.append(("this project", m))
+            blocks.append((title, m))
     return path, blocks
 
 
@@ -446,7 +467,7 @@ def scan(repo, paths, allow):
         if size > BIG_FILE_MB * 1024 * 1024:
             bad.append(f"{rel}: {size // (1024 * 1024)} MB (> {BIG_FILE_MB} MB)")
             continue
-        if size < 1024 * 1024:
+        if size < 1024 * 1024 and Path(rel).name not in KNOWN_PUBLIC:
             try:
                 if SECRET_TEXT.search(p.read_text(encoding="utf-8", errors="ignore")):
                     bad.append(f"{rel}: content looks like a key or token")
