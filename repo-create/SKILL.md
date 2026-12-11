@@ -39,7 +39,7 @@ Opciones de `create`:
 1. Corre `check`. Si falla, ve a la sección Token.
 2. **El usuario elige el proyecto de una lista; nunca lo elige Claude.**
    - Corre `projects --json`. Muéstrale al usuario **todos** los proyectos como una lista numerada, con su clave, nombre y algunos de sus repos, y agrega al final "Sin proyecto" y "Crear uno nuevo".
-   - Pregúntale con `AskUserQuestion`. Esa herramienta acepta como máximo 4 opciones: pon la lista completa en el texto de la pregunta, como opciones los 3 proyectos más probables según el contenido de la carpeta, y "Sin proyecto". El usuario escribe cualquier otra clave en "Other".
+   - Muestra la lista **en el chat** (no con `AskUserQuestion`: el usuario prefiere ver la lista completa y responder con el número o la clave) y espera su respuesta.
    - No recomiendes ni elijas por tu cuenta. No crees un proyecto si el usuario no lo pidió.
    - El slug por defecto es el nombre de la carpeta: confírmalo en la misma pregunta solo si no es obvio.
 3. Corre `create <carpeta> ...` sin `--yes` y muestra el plan. Revisa que el `.gitignore` cubra lo que no debe subir: bases de datos, salidas generadas, datos personales. Lo que falte, agrégalo con `--ignore`.
