@@ -102,6 +102,7 @@ Si `design/` ya existe: leer `progreso.md` y `preguntas.md` y seguir desde donde
 - Pantallas sueltas sin flujo, o comportamientos (diálogos, sheets, menús) que existen en el código y no aparecen en el diseño.
 - Solo el estado "feliz": faltan carga, vacío, error y sin permiso.
 - La versión de tablet como teléfono estirado; el horizontal sin pensar; el oscuro como un simple invertido.
+- **Controles debajo de la barra de navegación del sistema** (error recurrente): cada cuadro de teléfono lleva la barra de 3 botones y lo fijo abajo queda por encima de ella (`~/.claude/skills/app-build/references/barras-sistema.md`).
 - Textos de relleno, textos que no caben en alemán o un diseño que se rompe en RTL.
 - Detenerse a preguntar durante la ejecución autónoma.
 

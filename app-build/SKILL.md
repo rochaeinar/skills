@@ -20,6 +20,7 @@ Referencias (leer cada una en la fase donde se usa):
 - `references/tests.md`: qué merece un unit test y qué no, el happy path de humo por pantalla. **Fase 4-5.**
 - `references/maestro.md`: estructura, ids, flujos independientes, paralelo en varios dispositivos, qué automatizar. **Fase 5.**
 - `references/dispositivos.md`: teléfono conectado, emuladores existentes, reintento cada 10 minutos. **Fase 0 y 4-6.**
+- `references/barras-sistema.md`: edge-to-edge e insets, el error recurrente de controles bajo la barra de navegación: diseño, implementación, unit tests, Maestro y QA. **Fase 1-6.**
 - `references/qa.md`: el rol de QA, la lista de producción y Google Play, formato de bugs. **Fase 6.**
 - `references/librerias-propias.md`: data-access (base de datos), RestLog4Android (logs y sus reglas de seguridad), synchronizer (Drive): cómo se incluyen y se usan. **Fase 0, 2, 3 y toda la implementación.**
 - `references/seguridad.md`: OWASP MASVS aplicado (almacenamiento, logs, cripto, red, plataforma, privacidad) y cómo se verifica. **Fase 3 y 6.**
@@ -89,6 +90,7 @@ Si `impl/` ya existe: leer `progreso.md` y seguir desde ahí sin repetir fases c
   1. Estado de UI inmutable + eventos (UDF) en el ViewModel; lógica en casos de uso/dominio, no en la UI.
   2. La UI fiel al diseño: medidas, tokens, textos por clave, íconos, **todos** los estados y comportamientos (cada diálogo, hoja, menú, snackbar con deshacer, deslizable, transición), con `testTag` estables para Maestro.
   3. Adaptativo según el diseño: teléfono vertical/horizontal, tablet vertical/horizontal (clases de tamaño de ventana; en tablet el layout del diseño, nunca el teléfono estirado), claro/oscuro, RTL, fuente grande.
+  3b. **Barras del sistema** (`references/barras-sistema.md`, obligatorio): edge-to-edge sin opt-out desde Android 16; un solo mecanismo de insets por defecto para todas las pantallas (sin opt-in), ningún control bajo la barra de navegación (3 botones abajo o al costado) ni bajo la de estado, con su test de la regla y su test guardián.
   4. Previews de Compose de cada estado (claro/oscuro, teléfono/tablet).
   5. Unit tests de la lógica que lo merece y su happy path de humo (`references/tests.md`).
   6. `./gradlew` compila, tests y lint en verde. Marcar en `impl/cobertura.md` y `impl/progreso.md`; commit si se acordó.
@@ -148,6 +150,7 @@ Cada punto del pedido que dio origen a este skill y dónde se cumple:
 - Empezar a programar con preguntas abiertas, o preguntar a mitad de la noche.
 - "Simplificar" una pantalla, omitir un estado o un comportamiento, o dejar un TODO en lugar de implementarlo.
 - Textos fijos en el código, colores o medidas sueltas en lugar de tokens, el tablet como teléfono estirado.
+- **Controles, listas o paneles debajo de la barra de navegación** (error recurrente; `references/barras-sistema.md`): un mecanismo de insets que solo cubre algunas pantallas, sin test guardián, o probar solo con navegación por gestos.
 - Detenerse porque no hay dispositivo, o crear un emulador nuevo.
 - Tests que solo repiten la implementación (getters, mapeos triviales, mocks de todo) o que nunca fallarían.
 - Flujos Maestro que dependen unos de otros, del orden o de hardware real sin etiqueta; `sleep` fijos en lugar de esperas por condición.

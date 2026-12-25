@@ -14,6 +14,7 @@ esas reglas (p. ej. Bible Versions: JUnit 4 sin Mockito ni Robolectric, Java). L
 - Preguntarse "¿en qué estado real pasa esto?" y confirmarlo en el código: preferencias, idioma, datos vacíos o
   viejos, proceso muerto y restaurado, rotación, hilos, permisos negados, versión de Android, fabricante.
 - Buscar bugs hermanos en el mismo camino (estado viejo, valores centinela, nulos, `NO_POSITION`) y arreglarlos juntos.
+- **Controles tapados por la barra de navegación** (error recurrente; `~/.claude/skills/app-build/references/barras-sistema.md`): no se arregla solo la pantalla reportada. Se corrige el mecanismo de insets para que cubra **todas** las pantallas por defecto, con el test de la regla y el test guardián, y se verifica en Android 15+ con navegación de 3 botones.
 - Explicar la causa al usuario antes o junto con el arreglo.
 
 ## 2. Hacer la lógica testeable

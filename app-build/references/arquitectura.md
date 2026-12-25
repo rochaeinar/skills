@@ -75,6 +75,7 @@ testing/ (debug) Dobles reales, escenarios, panel de pruebas
 - `WindowSizeClass` (compacto / medio / expandido) y orientación decide el layout, exactamente como en los tableros adaptativos: lista-detalle, riel de navegación, dos paneles; nunca el layout del teléfono estirado.
 - Probar la rotación sin perder estado (`SavedStateHandle`, `rememberSaveable`) y la muerte del proceso.
 - Plegables y ventanas múltiples: que no se rompa al cambiar el tamaño.
+- **Insets** (`barras-sistema.md`): edge-to-edge con un solo mecanismo por defecto en la actividad o pantalla base (Compose: `Scaffold`/`safeDrawing`; vistas: listener de `WindowInsetsCompat` que da padding a la raíz de cada pantalla); ninguna pantalla nueva puede quedar fuera por olvidar un id o una opción.
 
 ## Idiomas y accesibilidad
 

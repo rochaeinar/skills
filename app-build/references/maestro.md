@@ -5,6 +5,7 @@
 - **Todas las pantallas**: al menos un flujo llega a cada pantalla y comprueba lo esencial (título, contenido principal, la acción principal y su resultado).
 - **No** cada opción: un flujo recorre **varias cosas en una pasada** (abre un menú, cambia una opción, comprueba el resultado, deshace, sigue a la siguiente pantalla). Pocos flujos largos y con sentido, no cientos de flujos de un toque.
 - **El núcleo de la app** (su funcionalidad principal) tiene más: caminos alternativos, errores y su recuperación, datos límite, rotación en medio de la tarea, y comprobación del efecto real en el doble (p. ej. lo que "escribió" la PC virtual).
+- **Barra de navegación** (`barras-sistema.md`): al menos un dispositivo con Android 15+ y navegación de 3 botones; cada flujo toca el control más bajo de su pantalla (si queda bajo la barra, el toque falla) y, en horizontal, los del costado.
 - Variantes del entorno, al menos una pasada de: oscuro, horizontal, tablet (si hay dispositivo o emulador de tablet), un idioma largo (alemán) y uno RTL (árabe), fuente grande.
 
 ## Estructura

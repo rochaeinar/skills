@@ -5,6 +5,7 @@
 - `python scripts/devices.py` lista los dispositivos en estado `device` (serial, modelo, Android, tamaño de pantalla, densidad, si es emulador y si es tablet) y los emuladores (AVD) ya creados.
 - **Teléfono físico conectado**: el principal para probar.
 - **Emulador**: solo si ya está creado y configurado. Se puede iniciar uno existente (`emulator -avd <nombre> -no-snapshot-save` en segundo plano) si el usuario lo autorizó en la fase 2. **Nunca se crea un AVD nuevo** ni se descargan imágenes del sistema.
+- **Navegación de 3 botones en Android 15+**: al menos un dispositivo de cada corrida la usa (`adb shell settings get secure navigation_mode` → `0`); en un emulador, `adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton`. Con solo gestos o Android ≤ 14 no aparecen los controles tapados por la barra (`barras-sistema.md`).
 - Varios dispositivos a la vez: Maestro en paralelo (`maestro.md`). Un tablet o emulador de tablet cubre los flujos adaptativos.
 
 ## Cuándo probar en dispositivo

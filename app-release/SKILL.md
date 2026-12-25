@@ -26,6 +26,7 @@ Todo pasa por `scripts/release.py` (con `python`, **sin `-I`**), ejecutado **des
 - **Producción** solo cuando el usuario lo pide explícitamente; el porcentaje es el que pida (`--rollout 1` = 100 %, `0.1` = 10 %). Si no dice, proponer prueba interna o escalonado.
 - **Nunca `--yes` sin que el usuario haya visto** la versión, las notas y el resultado del ensayo.
 - Si un paso falla (tests, firma, validación de Google), parar y explicar; no saltarse controles.
+- Antes de publicar, si cambiaron pantallas desde la última versión: recorrerlas en un dispositivo Android 15+ con navegación de 3 botones (vertical y horizontal). Un control debajo de la barra de navegación bloquea el release (`~/.claude/skills/app-build/references/barras-sistema.md`).
 - Un AAB subido "gasta" su versionCode aunque no se publique: si hay que rehacer el build después de subirlo, hacer `bump` otra vez.
 
 ## Configuración por app (opcional)

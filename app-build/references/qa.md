@@ -14,6 +14,7 @@ En la fase 6 el rol es el de un **QA exigente**, no el del programador que defie
 - ¿Se entiende sin explicación? ¿Cada pantalla tiene cómo volver? ¿El botón atrás hace lo esperado? ¿Hay callejones sin salida, pasos de más, textos ambiguos?
 - Retroalimentación: cada acción muestra su resultado (carga, éxito, error), nada es silencioso.
 - Objetivos táctiles, legibilidad, contraste, foco y TalkBack en el núcleo.
+- **Barras del sistema** (`barras-sistema.md`, bloqueante): todas las pantallas, diálogos, sheets y paneles en Android 15+ con navegación de 3 botones, vertical y horizontal, y con gestos: ningún control debajo de la barra de navegación ni de la de estado (`uiautomator dump`: bounds de lo clickeable contra el frame de `navigationBars` de `dumpsys window`).
 
 **Robustez**
 - Rotación y cambio de tamaño en medio de tareas; muerte del proceso (`adb shell am kill` con la app en segundo plano) y regreso.

@@ -19,7 +19,7 @@ Estilo: **moderno, limpio y minimalista**, al nivel de las mejores apps de su ca
 - Escala tipográfica M3 (display, headline, title, body, label). Tamaño mínimo de cuerpo 14 sp; nunca menos de 12 sp.
 - Rejilla de 4 dp; márgenes laterales 16 dp en teléfono, 24 dp en tablet.
 - Formas: esquinas consistentes por tamaño de componente (pequeño 8, mediano 12, grande 16-28).
-- Edge-to-edge (Android 15+): contenido detrás de las barras del sistema, con insets respetados.
+- Edge-to-edge (Android 15+, sin opt-out desde Android 16): fondos detrás de las barras del sistema, **ningún control debajo de la barra de navegación** (3 botones abajo, o al costado en horizontal). Dibujar la barra de 3 botones en cada cuadro de teléfono y anotar la zona segura de lo fijo abajo. Error recurrente: `~/.claude/skills/app-build/references/barras-sistema.md`.
 
 ## Tamaños de pantalla
 | Ventana | Ancho | Diseño |
@@ -59,6 +59,7 @@ Tamaños de cuadro de referencia: teléfono 360×800 dp (y 412×915), horizontal
 - [ ] Estados: contenido, carga, vacío, error, y los que apliquen (sin conexión, sin permiso, primer uso, contenido extremo).
 - [ ] Cada comportamiento del código dibujado en secuencia con su disparador.
 - [ ] Teléfono vertical y horizontal, tablet vertical y horizontal (adaptado, no estirado).
+- [ ] Barra de navegación de 3 botones dibujada (abajo; al costado en horizontal): ningún control, último ítem ni panel fijo dentro de esa zona ni bajo la barra de estado (`~/.claude/skills/app-build/references/barras-sistema.md`).
 - [ ] Claro y oscuro, con contraste AA verificado.
 - [ ] Inglés; texto largo (alemán) y RTL (árabe) en las pantallas con mucho texto; nada cortado.
 - [ ] Áreas táctiles ≥ 48 dp, descripciones de accesibilidad y orden de foco anotados.

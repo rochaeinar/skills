@@ -10,6 +10,7 @@ La meta **no** es el 100 % de cobertura. Cada test tiene que proteger algo que p
 - **ViewModels con decisiones**: que un evento produzca el estado y el efecto correctos (con dobles de los puertos y `kotlinx-coroutines-test`, `Turbine` para flows).
 - **Migraciones de base de datos** (`MigrationTestHelper`) y consultas con lógica (filtros, orden, búsqueda).
 - **Bugs corregidos**: cada bug de lógica encontrado en QA deja su test de regresión.
+- **Insets de las barras del sistema** (siempre, `barras-sistema.md`): el test de la regla (con barra de 3 botones abajo y al costado, la pantalla recibe el espacio; el padding propio no se suma dos veces) y el **test guardián** que comprueba que toda pantalla pasa por el mecanismo de insets.
 - **Tests de contrato** de los dobles reales (ver `dobles-reales.md`).
 
 ## Qué no (no)
