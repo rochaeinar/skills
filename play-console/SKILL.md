@@ -29,6 +29,7 @@ Todo pasa por `scripts/play.py` (ejecutarlo con `python`, **sin `-I`**: usa el p
   }
   ```
   `video.format` (opcional, por defecto `vertical`: los videos promocionales son solo verticales salvo pedido): qué video subido por `publish.py` va en cada ficha (el de ese idioma).
+  `expansion_main` (opcional): versionCode cuyo OBB principal reutiliza cada APK subido (apps con archivos de expansión, p. ej. Biblia AIO LITE = 53).
   `hold` (opcional): idiomas con archivos locales que **no se publican** (ni ficha ni notas), p. ej. mientras falta un permiso. Para publicarlos, quitarlos de `hold`.
   `lock_images` (opcional): `"<idioma>/<tipo>"` (p. ej. `"en-US/phoneScreenshots"`) que nunca se suben: imágenes hechas a mano en Play Console, que mandan sobre las locales. Antes de un `push-listing` o `publish`, revisar en el `diff` que no se reemplacen imágenes que el usuario cuida a mano.
   Rutas relativas a la carpeta de `play.json` o absolutas: se reutiliza lo que generan `play-feature-graphic` (imagen destacada) y `promo-video` (enlace de YouTube que guarda `publish.py`).
@@ -49,7 +50,7 @@ Todo pasa por `scripts/play.py` (ejecutarlo con `python`, **sin `-I`**: usa el p
 | `pull [--images]` | **Descarga la ficha publicada** a los archivos. Empezar siempre por aquí con una app existente |
 | `diff` | Qué cambiaría `push-listing`: textos (antes → después) e imágenes (por SHA-256) |
 | `push-listing [--yes] [--only en-US,es-419] [--batch 8] [--parallel 8] [--hold-review]` | Sube solo lo que cambió. Muchas imágenes (decenas de idiomas): `--batch 8` hace una edición por cada 8 idiomas y la confirma sola (un corte de red solo pierde su tanda; repetir el comando sigue con lo que falte, porque compara por SHA-256), `--parallel` sube las imágenes de hasta 8 idiomas a la vez (por defecto 8) y `--only` limita a esos idiomas. El registro muestra cada imagen (`[idioma] tipo 3/7 03.png (512 KB) en 4.2 s`) y cada tanda; con salida a un archivo se ve en vivo. `--hold-review` guarda los cambios en Play Console **sin enviarlos a revisión** (`changesNotSentForReview`): el usuario los publica con un clic en "Enviar a revisión" (Resumen de la publicación) |
-| `release <app.aab> [--track internal] [--rollout 0.1] [--yes]` | Sube el AAB y lo pone en una pista con las notas de `changelogs/` |
+| `release <app.aab\|app.apk> [--track internal] [--rollout 0.1] [--obb-main N] [--yes]` | Sube el AAB (o un APK) y lo pone en una pista con las notas de `changelogs/`. Un APK con archivo de expansión reutiliza el OBB principal que Play ya tiene de la versión N (`--obb-main N` o `"expansion_main": N` en `play.json`): los AAB no admiten OBB |
 | `publish <app.aab> [--track production] [--rollout 1] [--version-code N] [--yes]` | `release` + `push-listing` en **una sola edición**: Google revisa la versión, sus notas y la ficha juntas |
 | `promote --from internal --to production [--rollout 0.1] [--yes]` | Pasa la versión de una pista a otra |
 | `retire --track alpha [--yes]` | Detiene (*halt*) la versión actual de una pista de prueba. Nunca producción |

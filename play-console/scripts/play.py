@@ -691,14 +691,26 @@ def confirm_production(track, yes):
 
 
 def apply_release(api, cfg, args):
-    """Uploads the bundle into the open edit and puts it on the track with its notes."""
+    """Uploads the bundle (or an APK) into the open edit and puts it on the track with its notes.
+    An APK can reuse the main expansion file (OBB) Play already has from an earlier version
+    (--obb-main N or "expansion_main": N in play.json): App Bundles cannot carry OBBs."""
     aab = Path(args.bundle)
-    if not aab.exists() or aab.suffix != ".aab":
-        fail(f"Not an .aab: {aab}")
+    if not aab.exists() or aab.suffix not in (".aab", ".apk"):
+        fail(f"Not an .aab or .apk: {aab}")
     print(f"Uploading {aab.name} ({aab.stat().st_size // 1048576} MB) to {cfg['package']}...")
-    bundle = api.call("POST", api.e("/bundles"), raw=aab.read_bytes(), content_type="application/octet-stream",
-                      upload=True, query="?uploadType=media")
+    if aab.suffix == ".apk":
+        bundle = api.call("POST", api.e("/apks"), raw=aab.read_bytes(),
+                          content_type="application/vnd.android.package-archive", upload=True, query="?uploadType=media")
+    else:
+        bundle = api.call("POST", api.e("/bundles"), raw=aab.read_bytes(), content_type="application/octet-stream",
+                          upload=True, query="?uploadType=media")
     vc = bundle["versionCode"]
+    obb = getattr(args, "obb_main", None) or cfg.get("expansion_main")
+    if aab.suffix == ".apk" and obb:
+        api.call("PUT", api.e(f"/apks/{vc}/expansionFiles/main"), {"referencesVersion": int(obb)})
+        print(f"  main expansion file: reuses the one of versionCode {obb}")
+    elif aab.suffix == ".apk":
+        print("  (no expansion file referenced: --obb-main N or \"expansion_main\" in play.json)")
     if getattr(args, "version_code", None) and int(vc) != int(args.version_code):
         fail(f"The bundle has versionCode {vc}, expected {args.version_code}: rebuild it")
     notes = release_notes(cfg, vc)
@@ -999,6 +1011,7 @@ def main():
         rl.add_argument("--track", default="internal"); rl.add_argument("--rollout", type=float, default=None)
         rl.add_argument("--name"); rl.add_argument("--yes", action="store_true")
         rl.add_argument("--version-code", type=int, help="fail unless the bundle has this versionCode")
+        rl.add_argument("--obb-main", type=int, help="APK only: reuse the main expansion file (OBB) of this versionCode")
         if name == "publish":
             rl.add_argument("--edit", help="resume this edit (printed by a publish that failed)")
     pr = sub.add_parser("promote"); pr.add_argument("--app")
