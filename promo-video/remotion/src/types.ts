@@ -19,6 +19,8 @@ export type HookScene = {
   clip?: string; // phone rising behind the text, optional
   clipFrom?: number; // seconds
   clipTo?: number;
+  rate?: number;
+  clipRatio?: number;
   broll?: string; // AI scene behind the text: a video, or a still image (placeholder)
   brollStage?: "placeholder" | "draft" | "final";
 };

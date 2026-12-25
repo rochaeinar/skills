@@ -1,5 +1,6 @@
 import { AbsoluteFill, Img, OffthreadVideo, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { KineticText } from "../components/KineticText";
+import { Phone } from "../components/Phone";
 import { body } from "../fonts";
 import type { HookScene, Theme } from "../types";
 
@@ -26,6 +27,13 @@ export const Hook: React.FC<{ scene: HookScene; theme: Theme }> = ({ scene, them
             }}
           />
         </AbsoluteFill>
+      ) : null}
+      {/* Without AI ("ai": false or a real recording as hook): the recording in the phone, rising under the question. */}
+      {!scene.broll && scene.clip ? (
+        <div style={{ position: "absolute", top: vertical ? height * 0.3 : height * 0.035, left: vertical ? (width - width * 0.62) / 2 : width * 0.6 }}>
+          <Phone clip={scene.clip} clipFrom={scene.clipFrom ?? 0} clipTo={scene.clipTo ?? 0} rate={scene.rate} clipRatio={scene.clipRatio}
+                 width={vertical ? width * 0.62 : height * 0.47} theme={theme} enterDelay={0} />
+        </div>
       ) : null}
       <div
         style={{

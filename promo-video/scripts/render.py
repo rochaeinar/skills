@@ -158,7 +158,8 @@ def build_props(config, locale, fmt, manifest=None, variant=None):
         elif s["type"] == "hook":
             hook = {"type": "hook", "frames": max(round(s["seconds"] * FPS), need), "text": s["text"], "keyword": s.get("keyword")}
             if s.get("clip"):
-                hook.update({"clip": f"{rec}/{s['clip']}.mp4", "clipFrom": s["in"], "clipTo": s["out"]})
+                hook.update({"clip": f"{rec}/{s['clip']}.mp4", "clipFrom": s["in"], "clipTo": s["out"],
+                             "rate": s.get("rate", 1.0), "clipRatio": clip_ratio(config, rec, s["clip"])})
             if s.get("broll"):
                 hook["broll"], hook["brollStage"] = s["broll"], s.get("brollStage", "final")
             scenes.append(hook)
