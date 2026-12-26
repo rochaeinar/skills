@@ -379,7 +379,10 @@ def local_images(cfg, lang):
     out = {}
     conf = cfg.get("images") or {}
     base = cfg["_dir"] / "images" / lang
+    locked = set(cfg.get("lock_images") or [])
     for t in IMAGE_TYPES:
+        if f"{lang}/{t}" in locked:
+            continue  # made by hand in Play Console: neither checked nor uploaded from the files
         src = (conf.get(t) or {}).get(lang)
         files = []
         if src:
