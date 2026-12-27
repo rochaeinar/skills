@@ -36,6 +36,7 @@ Nunca escribir lo que no se hizo (p. ej. "no usé testers pagados").
 | `play.py versions` / `release-status` | Versiones subidas a la prueba cerrada y sus notas (`play/changelogs/`) |
 | Comentarios de los testers | Play Console → Prueba cerrada → comentarios privados (leer con `console.py`, o que el usuario los pegue); correos o mensajes que el usuario comparta |
 | `PROGRESO.md` | Bugs corregidos (ciclo `bugfix`), decisiones, QA (`impl/qa-informe.md`) |
+| `Docs/prueba-cerrada-plan.md` | Plan de versiones de la prueba (`app-orchestrate/references/prueba-cerrada.md`): mejoras salidas en cada versión, errores corregidos y comentarios de los testers con lo que se hizo. Solo se cuenta lo que pasó de verdad |
 | Ficha y código | Para quién es la app, qué problema resuelve, qué la diferencia (verificado en el código) |
 | `play/launch/texts/tester-message*.txt`, `state.json` | Cómo se reclutó a los testers |
 

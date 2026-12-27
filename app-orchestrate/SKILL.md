@@ -78,7 +78,7 @@ ciclos en cualquier momento: app-release (versión nueva), app-bugfix (errores),
 | anuncio (opcional) | `promo-ad` | video | anuncio web propio |
 | web | `app-website` | legal-app, capturas, feature-graphic, (video) | sitio en el subdominio, URL de privacidad |
 | play-generar → play-ejecutar | `play-launch` | legal-app, web, capturas-texto, (video) | app creada, en revisión, prueba cerrada |
-| prueba-cerrada | `play-launch tick` | play-ejecutar | 14 días, ≥12 testers |
+| prueba-cerrada | `play-launch tick` | play-ejecutar | 14 días, ≥12 testers; plan de ≥3 versiones con ≥3 mejoras y los errores sencillos reales del QA (`references/prueba-cerrada.md`) |
 | acceso-produccion | `play-production-access` | prueba-cerrada | respuestas del formulario para copiar y pegar |
 | produccion | `play-launch` / `app-release` | acceso-produccion | versión en producción |
 
@@ -137,6 +137,7 @@ cambió** (`changes`).
 
 ## Esperas largas
 
+- Prueba cerrada: antes de `play-generar`, armar y mostrar al usuario el plan de versiones de `references/prueba-cerrada.md` (≥3 mejoras reales elegidas por él, errores sencillos reales del QA, nunca errores introducidos a propósito).
 - Prueba cerrada (14 días) y revisión de Google: no esperar despierto. `play-launch` ya deja el pase diario
   (`launch.py tick` en el Programador de tareas). Al retomar, `status` y `launch.py status` dicen dónde va.
 - Esperas de horas dentro de una sesión (build, render, dispositivo): `ScheduleWakeup`/`/loop` con Cafecito `hold`

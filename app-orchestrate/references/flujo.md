@@ -20,7 +20,7 @@ La fuente es `flujo.json`; aquí, el porqué de cada flecha. Si una dependencia 
 | `play-generar` | legal-app, web, capturas-texto, (video) | La URL de privacidad debe responder; la ficha usa las capturas con texto y el gráfico; el AAB debe llevar el Acerca de. |
 | `play-revision` | play-generar | El usuario aprueba textos y declaraciones (hash de los archivos). |
 | `play-ejecutar` | play-revision | Inicio de sesión del usuario y contraseña de la clave (PEPK): las únicas acciones físicas. |
-| `prueba-cerrada` | play-ejecutar | Google: ≥12 testers inscritos 14 días seguidos (cuentas personales nuevas). Mientras tanto se puede seguir mejorando con `app-release` a la pista cerrada y `app-bugfix`. |
+| `prueba-cerrada` | play-ejecutar | Google: ≥12 testers inscritos 14 días seguidos (cuentas personales nuevas). Plan de al menos 3 versiones en los 14 días (`prueba-cerrada.md`): ≥3 mejoras reales elegidas por el usuario y los errores sencillos reales que dejó el QA, con `app-release` a la pista cerrada y `app-bugfix`. Nunca errores introducidos a propósito. |
 | `acceso-produccion` | prueba-cerrada | El formulario pide hechos de la prueba (testers, comentarios, cambios). |
 | `produccion` | acceso-produccion | Promover con lanzamiento escalonado y luego 100 % (`app-release`). |
 
